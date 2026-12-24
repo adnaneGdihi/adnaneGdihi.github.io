@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Written by tools/build_pages.py. Edit tools/content.py instead. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -8,115 +9,127 @@
 <meta property="og:title" content="spectraMR: how the framework works">
 <meta property="og:description" content="How spectraMR turns one YAML file into a checked, trained and evaluated MRI reconstruction experiment. Architecture, audit, training strategies, physics and plugins, in animations.">
 <meta property="og:image" content="https://adnanegdihi.github.io/assets/img/social.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e3ecef">
 <link rel="icon" href="assets/img/icon.svg">
 <link rel="preload" href="assets/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js" defer></script>
 </head>
-<body>
+<body class="mr-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap top">
 <a class="home" href="index.html">spectraMR</a>
 <nav aria-label="Main"><a href="index.html">Overview</a><a href="spectramr.html" aria-current="page">spectraMR</a><a href="spectramr-io.html">spectramr_io</a><a href="https://spectramr.readthedocs.io/en/latest/">Docs</a></nav>
 </header>
 <main id="main" class="wrap">
-
 <div class="intro">
-<h1>spectraMR</h1>
-<p class="lead">A PyTorch framework for MRI reconstruction, super-resolution, quantitative mapping and generative models. One YAML file describes one experiment.</p>
+<h1>One YAML file, one MRI experiment</h1>
+<p class="lead">spectraMR is a PyTorch framework for MRI reconstruction, super-resolution, quantitative mapping and generative models.</p>
 </div>
-<dl class="facts">
-<div><dt>training strategies</dt><dd>165</dd></div>
-<div><dt>registered models</dt><dd>617</dd></div>
-<div><dt>losses</dt><dd>229</dd></div>
-<div><dt>metrics</dt><dd>331</dd></div>
-</dl>
-<p style="margin-top:1rem">Counted in version 1.4.1 with the <code>mri</code> extra. Registered means that a configuration can select it, not that it has been benchmarked.</p>
+<nav class="toc" aria-label="On this page"><a href="#architecture">Architecture</a><a href="#training">Training</a><a href="#physics">MRI physics</a><a href="#audit">Audit and plugins</a><a href="#scope">Scope</a><a href="#start">First steps</a></nav>
 
-<section>
+<section id="architecture">
 <h2>Architecture</h2>
-<div class="step">
+<div class="pair">
+<div class="scene">
 <div class="text"><h3>Layers with one direction</h3>
-<p>The package is split into layers. Each one imports from the layers below it, so a network never depends on the command line. Shared physics code, such as the Fourier transform, is the exception: every layer may use it.</p></div>
+<p>Each layer imports from the layers below it, so a network never depends on the command line. Shared physics code, such as the Fourier transform, is the exception: every layer may use it.</p></div>
 <figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/layers.webp">
-    <img src="assets/gifs/layers.gif" width="960" height="540" loading="lazy" data-name="layers" alt="The six layers of spectraMR light up from the command line down to core and config. An import from models up to pipelines is rejected.">
-  </picture>
-  <figcaption><span>The path of one <code>spectramr train</code> command, from the terminal down to the configuration.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/layers.webp">
+<img src="assets/gifs/layers.gif" width="1440" height="900" loading="lazy" data-name="layers" alt="An arrow runs down the six layers of spectraMR, from the command line to core and config. An import from models up to pipelines is crossed out. An import of the shared Fourier transform is allowed.">
+</picture>
+<figcaption><span>The path of one <code>spectramr train</code> command, from the terminal down to the configuration.</span></figcaption>
 </figure>
 </div>
-<div class="step">
-<div class="text"><h3>Everything has a name</h3>
-<p>Models, strategies, losses and metrics live in registries. The YAML selects them, and the loaded configuration is frozen: nothing changes it during the run.</p></div>
+<div class="scene">
+<div class="text"><h3>Choose the parts by name</h3>
+<p>Models, training strategies, losses and metrics live in registries, and the YAML file selects them. The loaded configuration is frozen: nothing changes it during the run.</p></div>
 <figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/registry.webp">
-    <img src="assets/gifs/registry.gif" width="960" height="540" loading="lazy" data-name="registry" alt="Lines in a YAML file are matched to entries in the model, strategy and loss registries. Changing a name changes what is built, and a misspelled name gives an error.">
-  </picture>
-  <figcaption><span>The YAML is shortened. A complete file also declares its data, optimizer and metrics.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/registry.webp">
+<img src="assets/gifs/registry.gif" width="1440" height="900" loading="lazy" data-name="registry" alt="Three lines of a YAML file each build one part: network, training step and loss. Changing a name changes the part. The misspelled name swinnir is reported as not registered.">
+</picture>
+<figcaption><span>The YAML is shortened. A complete file also declares its data, optimizer and metrics.</span></figcaption>
 </figure>
+</div>
 </div>
 </section>
 
-<section>
-<h2>Core features</h2>
-<div class="step">
+<section id="training">
+<h2>Training</h2>
+<div class="scene wide">
 <div class="text"><h3>Many ways to train</h3>
 <p>Supervised, adversarial, diffusion, variational, self-supervised and physics-driven training share the same data, models and reports. That makes them comparable.</p></div>
 <figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/strategies.webp">
-    <img src="assets/gifs/strategies.gif" width="960" height="540" loading="lazy" data-name="strategies" alt="Diagrams of four training steps: reconstruction, adversarial, cold diffusion and self-supervised.">
-  </picture>
-  <figcaption><span>Schematic. The names at the bottom right are the values you write in the YAML.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
-</figure>
-</div>
-<div class="step">
-<div class="text"><h3>MRI physics in one place</h3>
-<p>Fourier transforms, sampling masks, coil maps, data consistency and signal models are shared modules, so every experiment uses the same conventions.</p><p>Data consistency keeps the scan's own measurements in the result.</p></div>
-<figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/data_consistency.webp">
-    <img src="assets/gifs/data_consistency.gif" width="960" height="540" loading="lazy" data-name="data consistency" alt="Measured k-space lines are placed over an estimate. The combined image scores 25.6 dB, against 22.8 dB for the measured lines alone and 22.7 dB for the estimate.">
-  </picture>
-  <figcaption><span>Computed with the framework's operators at one in four lines plus the centre. The estimate is a blurred copy of the scan that stands in for a network output.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
-</figure>
-</div>
-<div class="step">
-<div class="text"><h3>An audit before training</h3>
-<p>The audit names the YAML key that is wrong and suggests a fix. By default a warning is not a pass.</p></div>
-<figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/audit.webp">
-    <img src="assets/gifs/audit.gif" width="960" height="540" loading="lazy" data-name="audit" alt="Four configurations go through four audit tiers. Three stop at tier 0, 1 and 2 with a named error. The fourth passes all of them.">
-  </picture>
-  <figcaption><span>Times are per configuration. <code>spectramr audit</code> covers tiers 0 and 1, <code>--probe</code> adds tier 2, and tier 3 is a short training run on your data.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
-</figure>
-</div>
-<div class="step">
-<div class="text"><h3>Your code, outside the framework</h3>
-<p>Register a model, loss or metric from your own package and select it by name. spectraMR finds it through an entry point, an environment variable or the YAML.</p></div>
-<figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/plugins.webp">
-    <img src="assets/gifs/plugins.gif" width="960" height="540" loading="lazy" data-name="plugins" alt="A model class marked with a decorator appears in the spectraMR registry and is then selected by name in a YAML file.">
-  </picture>
-  <figcaption><span>Details are in the <a href="https://spectramr.readthedocs.io/en/latest/plugins.html">plugin guide</a>.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/strategies.webp">
+<img src="assets/gifs/strategies.gif" width="1440" height="900" loading="lazy" data-name="strategies" alt="Four training steps in turn: reconstruction, adversarial, cold diffusion and self-supervised.">
+</picture>
+<figcaption><span>Schematic. The name at the top right is the value you write in the YAML.</span></figcaption>
 </figure>
 </div>
 </section>
 
-<section>
+<section id="physics">
+<h2>MRI physics</h2>
+<div class="scene wide flip">
+<div class="text"><h3>Keep what the scanner measured</h3>
+<p>Data consistency puts the scan's own measurements back into the result, so the network only fills the gaps.</p><p>Fourier transforms, sampling masks, coil maps and signal models are shared modules too, so every experiment uses the same conventions.</p></div>
+<figure class="film">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/data_consistency.webp">
+<img src="assets/gifs/data_consistency.gif" width="1440" height="900" loading="lazy" data-name="data consistency" alt="Measured k-space lines are placed over an estimate. The combined image scores 25.6 dB, against 22.8 dB for the measured lines alone and 22.7 dB for the estimate.">
+</picture>
+<figcaption><span>Computed with the framework's operators at one in four lines plus the centre. The estimate is a blurred copy of the scan that stands in for a network output.</span></figcaption>
+</figure>
+</div>
+</section>
+
+<section id="audit">
+<h2>Audit and plugins</h2>
+<div class="pair">
+<div class="scene">
+<div class="text"><h3>Check before you train</h3>
+<p>The audit names the YAML key that is wrong and suggests a fix. By default, a warning is not a pass.</p></div>
+<figure class="film">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/audit.webp">
+<img src="assets/gifs/audit.gif" width="1440" height="900" loading="lazy" data-name="audit" alt="Four configurations go through four audit tiers. Three stop at tier 0, 1 and 2 with a named error. The fourth passes all of them.">
+</picture>
+<figcaption><span>Times are per configuration. <code>spectramr audit</code> covers tiers 0 and 1, <code>--probe</code> adds tier 2, and tier 3 is a short training run on your data.</span></figcaption>
+</figure>
+</div>
+<div class="scene">
+<div class="text"><h3>Your code, outside the framework</h3>
+<p>Register a model, loss or metric from your own package. spectraMR finds it through an entry point, an environment variable or the YAML. A plugin never silently replaces a built-in model.</p></div>
+<figure class="film">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/plugins.webp">
+<img src="assets/gifs/plugins.gif" width="1440" height="900" loading="lazy" data-name="plugins" alt="A class marked with a decorator appears in the spectraMR model registry and is then selected by name in a YAML file.">
+</picture>
+<figcaption><span>Details are in the <a href="https://spectramr.readthedocs.io/en/latest/plugins.html">plugin guide</a>.</span></figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<section id="scope">
 <h2>What it covers</h2>
-<p>Each imaging regime has a maturity grade, and a test compares the grade with the code.</p>
+<dl class="facts">
+<div><dt>registered models</dt><dd>617</dd></div>
+<div><dt>metrics</dt><dd>331</dd></div>
+<div><dt>losses</dt><dd>229</dd></div>
+<div><dt>training strategies</dt><dd>165</dd></div>
+</dl>
+<p>Counted in version 1.4.1 with the <code>mri</code> extra. Registered means that a configuration can select it, not that it has been benchmarked.</p>
 <div class="scroll"><table>
-<tr><th scope="col">Grade</th><th scope="col">Regimes</th></tr>
+<tr><th scope="col">Grade</th><th scope="col">Imaging regimes</th></tr>
 <tr><td>Live</td><td>Structural, quantitative, diffusion-weighted, dynamic, functional, perfusion, flow, spectroscopy and fingerprinting MRI</td></tr>
 <tr><td>Not implemented</td><td>CT, X-ray, ultrasound, optical imaging and NMR spectroscopy. These names are reserved and raise an error.</td></tr>
 </table></div>
-<p>The <a href="https://spectramr.readthedocs.io/en/latest/known_limitations.html">known limitations</a> page lists what does not work as you might expect.</p>
+<p>A test compares each grade with the code. The <a href="https://spectramr.readthedocs.io/en/latest/known_limitations.html">known limitations</a> page lists what does not work as you might expect.</p>
 </section>
 
 <section id="start">
@@ -137,12 +150,11 @@ y = model(torch.randn(1, 2, 64, 64))    # torch.Size([1, 2, 64, 64])</code></pre
 spectramr train --config my_experiment.yaml</code></pre></div>
 <p>The audit needs Bend 2 on your machine, and it fails until the file names your data. The <a href="https://spectramr.readthedocs.io/en/latest/getting_started.html">getting started guide</a> covers both. For an older GPU such as the V100, install PyTorch first from its CUDA 12.6 index.</p>
 </section>
-
 </main>
 <footer><div class="wrap">
 <div>
 <p><strong>Not for clinical use.</strong> Both projects are research software. They are not medical devices, and no regulatory authority has evaluated them.</p>
-<p>The brain scans come from <a href="https://doi.org/10.5281/zenodo.8056074">M4Raw</a> (Lyu et al., <a href="https://doi.org/10.1038/s41597-023-02181-4">Scientific Data 10, 264, 2023</a>), under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. They were changed: repetitions were averaged, and the images were combined, resized, degraded and reconstructed.</p>
+<p>The brain scans come from <a href="https://doi.org/10.5281/zenodo.8056074">M4Raw</a> (Lyu et al., <a href="https://doi.org/10.1038/s41597-023-02181-4">Scientific Data 10, 264, 2023</a>), under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. They were changed: repetitions were averaged, and the images were combined, cropped, resized, degraded and reconstructed.</p>
 </div>
 <div><strong>spectraMR</strong><ul>
 <li><a href="https://github.com/adnaneGdihi/spectraMR">Source on GitHub</a></li><li><a href="https://spectramr.readthedocs.io/en/latest/">Documentation</a></li><li><a href="https://pypi.org/project/spectramr/">PyPI package</a></li><li><a href="https://doi.org/10.5281/zenodo.22291316">Cite with DOI</a></li><li><a href="https://github.com/adnaneGdihi/spectraMR/blob/main/LICENSE">Apache 2.0 licence</a></li></ul></div>

@@ -26,7 +26,7 @@ a:hover { text-decoration-thickness: 2px; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; background: var(--lit); padding: 0.5rem 1rem; z-index: 9; }
 
-.wrap { max-width: 78rem; margin: 0 auto; padding: 0 var(--gut); }
+.wrap { max-width: 86rem; margin: 0 auto; padding: 0 var(--gut); }
 .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1.8rem; padding-top: 1.3rem; padding-bottom: 1.3rem; }
 .top .home { font: 700 1.3rem var(--head); color: var(--ink); text-decoration: none; margin-right: auto; }
 .top nav { display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; }
@@ -35,18 +35,27 @@ a:hover { text-decoration-thickness: 2px; }
 .top nav a[aria-current] { border-color: currentColor; }
 
 h1, h2, h3 { font-family: var(--head); font-weight: 600; line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; margin: 0; }
-h1 { font-size: clamp(2.3rem, 4.9vw, 3.8rem); max-width: 20ch; }
+h1 { font-size: clamp(2.2rem, 4vw, 3.3rem); }
 h2 { font-size: clamp(1.8rem, 3.3vw, 2.7rem); max-width: 24ch; }
 h3 { font-size: clamp(1.35rem, 2vw, 1.65rem); line-height: 1.15; }
 p { margin: 0 0 1rem; max-width: 62ch; }
-.lead { font-size: 1.3rem; line-height: 1.45; color: var(--soft); max-width: 46ch; }
+.lead { font-size: 1.25rem; line-height: 1.45; color: var(--soft); max-width: 72ch; }
 .mr { color: var(--mr); }
 .io { color: var(--io); }
 section { padding: clamp(2.8rem, 6vw, 5.5rem) 0 0; }
 section > h2 + p { margin-top: 1rem; }
 
-.intro { display: grid; grid-template-columns: 1.25fr 1fr; gap: 1.5rem 3rem; align-items: end; padding-top: clamp(1.5rem, 4vw, 3.5rem); }
-.intro p { margin: 0; }
+.intro { padding-top: clamp(0.8rem, 2vw, 1.6rem); }
+.intro .lead { margin: 0.9rem 0 0; }
+.toc { position: sticky; top: 0; z-index: 5; display: flex; gap: 0.2rem 1.6rem; margin: 1.8rem calc(-1 * var(--gut)) 0; padding: 0.7rem var(--gut); background: var(--panel); border-bottom: 1px solid var(--rail); overflow-x: auto; }
+.toc a { flex: none; padding: 0.3rem 0; color: var(--ink); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+[id] { scroll-margin-top: 1.5rem; }
+.mr-page [id], .io-page [id] { scroll-margin-top: 2.5rem; }
+.mr-page { --accent: var(--mr); }
+.io-page { --accent: var(--io); }
+.home-page { --accent: var(--ink); }
+.mr-page h1, .io-page h1, .mr-page nav [aria-current], .io-page nav [aria-current] { color: var(--accent); }
 
 /* A film: dark, clipped to the rail along its top edge. */
 .film { position: relative; margin: 1.9rem 0 0; }
@@ -57,10 +66,22 @@ section > h2 + p { margin-top: 1rem; }
 .film figcaption span { max-width: 68ch; }
 button { font: 500 1rem/1 var(--body); color: var(--ink); background: var(--lit); border: 1px solid var(--rail); border-radius: 3px; padding: 0.55rem 0.9rem; cursor: pointer; }
 button:hover { border-color: var(--ink); }
-.toggle { flex: none; min-width: 4.8rem; }
+.controls { flex: none; display: flex; gap: 0.5rem; }
+.controls button:first-child { min-width: 4.8rem; }
+
+/* One film enlarged. */
+dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 1rem; border: 0; background: #000; color: #fff; }
+dialog[open] { display: grid; grid-template-rows: auto 1fr; gap: 1rem; }
+dialog::backdrop { background: #000; }
+dialog button { justify-self: end; background: #1d2224; color: #fff; border-color: #56656c; }
+dialog button:hover { border-color: #fff; }
+dialog div { min-height: 0; overflow: auto; display: grid; place-items: safe center; }
+dialog img { display: block; max-width: 100%; max-height: calc(100vh - 6rem); width: auto; height: auto; }
 
 /* The scanner in the opening. */
-.scanner { margin-top: 2.4rem; padding: clamp(0.9rem, 2.2vw, 1.8rem); color: #fff; display: grid; grid-template-columns: 1fr 1fr 17rem; gap: clamp(0.9rem, 2.2vw, 1.8rem); }
+.scanner { margin-top: 1.6rem; padding: clamp(0.9rem, 2.2vw, 1.8rem); color: #fff; display: grid; grid-template-columns: 1fr 1fr minmax(15rem, 19rem); gap: clamp(0.9rem, 2.2vw, 1.8rem); }
+/* The whole demo fits below the headline on a laptop screen. */
+@media (min-width: 62.01rem) { .scanner { grid-template-columns: repeat(2, max(17rem, min(33rem, 100vh - 26rem, (100% - 19rem) / 2))) minmax(0, 1fr); } }
 .scanner figure { margin: 0; }
 .scanner canvas { display: block; width: 100%; aspect-ratio: 1; background: #000; image-rendering: auto; }
 #kspace { cursor: crosshair; touch-action: none; }
@@ -78,21 +99,38 @@ button:hover { border-color: var(--ink); }
 .panel p { margin: auto 0 0; color: #c3cdd1; font-size: 1rem; line-height: 1.4; }
 .scanner :focus-visible { outline-color: #5aa9ff; }
 
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(1.5rem, 4vw, 3.5rem); }
-/* Subgrid keeps the paragraphs and films of neighbours level. */
-.pair > div { min-width: 0; display: grid; grid-template-rows: subgrid; grid-row: span 4; align-content: start; }
-.pair > div > * { min-width: 0; }
-.pair h2 { margin-bottom: 1rem; }
-.pair h3 { margin: 2.2rem 0 0.7rem; }
-.pair .film + p { margin-top: 1.2rem; }
-.step { display: grid; grid-template-columns: 20rem 1fr; gap: 1rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; margin-top: clamp(2.2rem, 5vw, 4rem); }
-.step .text { padding-top: 1.9rem; }
-.step > * { min-width: 0; }
-.step h3 { margin-bottom: 0.7rem; }
-.step .film { margin-top: 1.9rem; }
-ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
-ol.steps > li { counter-increment: s; }
-ol.steps h3::before { content: counter(s) ". "; }
+/* Scenes: a heading, a few sentences and a film. */
+.scene > * { min-width: 0; }
+.scene h3 { margin-bottom: 0.7rem; }
+.scene p:last-child { margin-bottom: 0; }
+.wide { display: grid; grid-template-columns: minmax(17rem, 23rem) 1fr; gap: 0 clamp(1.5rem, 4vw, 3.5rem); align-items: start; margin-top: clamp(2rem, 4vw, 3.2rem); }
+.wide .film { margin-top: 0; }
+.wide.flip { grid-template-columns: 1fr minmax(17rem, 23rem); }
+.wide.flip .text { order: 1; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3.5rem); margin-top: clamp(2rem, 4vw, 3.2rem); }
+/* Subgrid keeps the films of neighbours level. */
+.pair > .scene { display: grid; grid-template-rows: subgrid; grid-row: span 2; gap: 0; }
+.install { margin-top: 2rem; }
+.install > div { min-width: 0; }
+
+.steps { list-style: none; padding: 0; margin: clamp(2rem, 4vw, 3.2rem) 0 0; counter-reset: s; display: grid; gap: 3rem; }
+.steps h3 { counter-increment: s; }
+.steps h3::before, .steps h3 button::before { content: counter(s) ". "; }
+.steps h3:has(button)::before { content: none; }
+.steps h3 button { width: 100%; padding: 1rem 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left; color: var(--soft); }
+.steps h3 button:hover, .steps h3 button[aria-expanded="true"] { color: var(--ink); }
+.steps.live { gap: 0; }
+.steps.live h3 { margin: 0; }
+.steps.live .text { border-top: 1px solid var(--rail); }
+.steps.live .open .text { border-top: 3px solid var(--ink); }
+.steps.live .open .text p { margin-bottom: 1.4rem; }
+.steps.live li:not(.open) .text p, .steps.live li:not(.open) .film { display: none; }
+@media (min-width: 62.01rem) {
+  .steps.live { grid-template-columns: minmax(17rem, 23rem) 1fr; grid-template-rows: repeat(4, auto) 1fr; column-gap: clamp(1.5rem, 4vw, 3.5rem); }
+  .steps.live li { display: contents; }
+  .steps.live .text { grid-column: 1; }
+  .steps.live .film { grid-column: 2; grid-row: 1 / span 5; margin: 0; }
+}
 
 pre { margin: 0; padding: 1rem 1.1rem; background: var(--lit); border: 1px solid var(--rail); border-radius: 3px; overflow-x: auto; font: 400 0.98rem/1.55 var(--mono); }
 code { font-family: var(--mono); font-size: 0.95em; }
@@ -101,7 +139,7 @@ pre code { font-size: 1em; }
 .code.short pre { font-size: 0.92rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .code .copy { position: absolute; top: 0.5rem; right: 0.5rem; padding: 0.4rem 0.6rem; font-size: 0.9rem; z-index: 1; }
 .code pre { padding-right: 5.2rem; }
-.facts { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 1.2rem 2rem; margin: 2.4rem 0 0; padding: 1.3rem 0 0; border-top: 1px solid var(--rail); }
+.facts { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 1.2rem clamp(2rem, 6vw, 5rem); margin: 1.8rem 0 1.2rem; }
 .facts div { display: flex; flex-direction: column-reverse; }
 .facts dt { color: var(--soft); }
 .facts dd { margin: 0; font: 600 2.1rem/1.1 var(--head); }
@@ -119,17 +157,21 @@ footer li { padding: 0.2rem 0; }
   .scanner { grid-template-columns: 1fr 1fr; }
   .panel { grid-column: 1 / -1; }
   .panel p { margin: 0; }
-  .step { grid-template-columns: 1fr; }
-  .step .text { padding-top: 0; }
+  .wide, .wide.flip { grid-template-columns: 1fr; }
+  .wide.flip .text { order: 0; }
+  .wide .film { margin-top: 1.9rem; }
 }
 @media (max-width: 44rem) {
-  .intro, .pair, footer .wrap { grid-template-columns: 1fr; }
-  .pair > div { display: block; }
-  .pair > div + div { margin-top: 2.5rem; }
+  .pair, footer .wrap { grid-template-columns: 1fr; }
+  .top nav { gap: 0.3rem 1.1rem; font-size: 1.05rem; }
+  .pair > .scene { display: block; }
   .facts { grid-template-columns: 1fr 1fr; }
   .film figcaption { flex-direction: column; }
-  /* The films carry small text, so on a phone they run to the screen edges. */
+  /* On a phone the films run to the screen edges. */
+  dialog div { place-items: center start; }
+  dialog img { max-width: none; max-height: none; height: 78vh; }
   .film picture { margin: 0 calc(-1 * var(--gut)); border-radius: 0; }
+  .toc { margin-top: 1.2rem; }
   .scanner { margin-left: calc(-1 * var(--gut)); margin-right: calc(-1 * var(--gut)); gap: 0.7rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

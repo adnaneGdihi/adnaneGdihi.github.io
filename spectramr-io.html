@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Written by tools/build_pages.py. Edit tools/content.py instead. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -8,163 +9,186 @@
 <meta property="og:title" content="spectramr_io: how the data library works">
 <meta property="og:description" content="How spectramr_io reads MRI files, feeds a GPU and reconstructs images from Python, with Rust threads and CUDA kernels. Explained in animations.">
 <meta property="og:image" content="https://adnanegdihi.github.io/assets/img/social.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e3ecef">
 <link rel="icon" href="assets/img/icon.svg">
 <link rel="preload" href="assets/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js" defer></script>
 </head>
-<body>
+<body class="io-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap top">
 <a class="home" href="index.html">spectraMR</a>
 <nav aria-label="Main"><a href="index.html">Overview</a><a href="spectramr.html">spectraMR</a><a href="spectramr-io.html" aria-current="page">spectramr_io</a><a href="https://spectramr.readthedocs.io/en/latest/">Docs</a></nav>
 </header>
 <main id="main" class="wrap">
-
 <div class="intro">
-<h1>spectramr_io</h1>
-<p class="lead">MRI files in, training batches and images out. The work runs in Rust and CUDA, and you call it from Python.</p>
+<h1>MRI files in, training batches out</h1>
+<p class="lead">spectramr_io reads scans, feeds a GPU and reconstructs images. The work runs in Rust and CUDA, and you call it from Python.</p>
 </div>
+<nav class="toc" aria-label="On this page"><a href="#architecture">Architecture</a><a href="#formats">Formats</a><a href="#loading">Loading</a><a href="#operations">Operations</a><a href="#start">First steps</a></nav>
 
-<section>
+<section id="architecture">
 <h2>Architecture</h2>
-<div class="step">
+<div class="pair">
+<div class="scene">
 <div class="text"><h3>A thin Python layer</h3>
-<p>The core is plain Rust and knows nothing about Python. A binding layer checks each request and releases Python's global lock while threads do the work.</p><p>For reconstruction, your tensors decide the device: CPU tensors run on the CPU, CUDA tensors on the GPU.</p></div>
+<p>The core is plain Rust and knows nothing about Python. A binding layer checks each request and releases Python's global lock (the GIL) while threads do the work.</p></div>
 <figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/io_layers.webp">
-    <img src="assets/gifs/io_layers.gif" width="960" height="540" loading="lazy" data-name="io layers" alt="A Python call passes through a binding layer to the Rust core, where four threads fill one output array that is returned to Python.">
-  </picture>
-  <figcaption><span>A chunked HDF5 file, decoded on threads into one output array.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/io_layers.webp">
+<img src="assets/gifs/io_layers.gif" width="1440" height="900" loading="lazy" data-name="io layers" alt="A Python call passes through a binding layer to four Rust threads. Each thread fills parts of one brain image, which is returned to Python.">
+</picture>
+<figcaption><span>A chunked HDF5 file, decoded on threads into one output array.</span></figcaption>
 </figure>
 </div>
-<div class="step">
+<div class="scene">
 <div class="text"><h3>Read only what you need</h3>
 <p>Every reader accepts a selector, so one slice of a large volume does not need the whole file in memory.</p></div>
 <figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/partial_read.webp">
-    <img src="assets/gifs/partial_read.gif" width="960" height="540" loading="lazy" data-name="partial read" alt="Loading a whole volume reads 16.8 MB. Loading eight slices with a selector reads 2.1 MB.">
-  </picture>
-  <figcaption><span>For an uncompressed <code>.npy</code> file. A compressed file must still decode the blocks that hold your slices.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/partial_read.webp">
+<img src="assets/gifs/partial_read.gif" width="1440" height="900" loading="lazy" data-name="partial read" alt="Loading a whole volume reads 16.8 MB. Loading eight slices with a selector reads 2.1 MB.">
+</picture>
+<figcaption><span>For an uncompressed <code>.npy</code> file. A compressed file must still decode the blocks that hold your slices.</span></figcaption>
 </figure>
+</div>
 </div>
 </section>
 
-<section>
+<section id="formats">
 <h2>One call for every format</h2>
 <p><code>load</code> takes the format from the file name and returns the array with its metadata. An unknown format is an error.</p>
 <div class="scroll"><table>
 <tr><th scope="col">Kind</th><th scope="col">Reads</th><th scope="col"><code>save</code> writes</th></tr>
-<tr><td>Scanner and raw data</td><td>DICOM, ISMRMRD, Siemens TWIX, BART cfl</td><td></td></tr>
+<tr><td>Scanner and raw data</td><td>DICOM, ISMRMRD, Siemens TWIX, BART cfl</td><td>None</td></tr>
 <tr><td>Volumes</td><td>NIfTI, NRRD, MetaImage, GIPL</td><td>NIfTI</td></tr>
 <tr><td>Arrays</td><td>HDF5, npy and npz, MATLAB mat, PyTorch pt</td><td>npy, npz. HDF5 has its own function, <code>write_h5</code></td></tr>
 <tr><td>Pictures</td><td>PNG, JPEG</td><td>PNG, WebP</td></tr>
 </table></div>
 </section>
 
-<section>
+<section id="loading">
 <h2>Feeding the GPU</h2>
-<div class="step">
+<div class="scene wide">
 <div class="text"><h3>From storage to training</h3>
-<p>Threads decode ahead of the GPU, and everything after the copy runs on the GPU.</p></div>
+<p>Threads decode volumes ahead of the GPU. Coil combination, degradation, augmentation and normalization can run on the GPU, next to the training.</p></div>
 <figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/data_path.webp">
-    <img src="assets/gifs/data_path.gif" width="800" height="450" loading="lazy" data-name="data path" alt="Volumes move from storage through CPU threads and pinned memory to transforms, a patch queue and training on the GPU.">
-  </picture>
-  <figcaption><span>The times were measured for one VAE-GAN on one V100. A training that the GPU already limits does not get faster.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/data_path.webp">
+<img src="assets/gifs/data_path.gif" width="1080" height="675" loading="lazy" data-name="data path" alt="Four CPU threads decode volumes. Finished k-space waits in memory, moves to the GPU, becomes an image there and is used for training.">
+</picture>
+<figcaption><span>Schematic. Each colour follows one volume.</span></figcaption>
 </figure>
 </div>
-<div class="step">
+<div class="scene wide flip">
 <div class="text"><h3>What each change gains</h3>
-<p>The same training with transforms, then coil combination, moved to the GPU. The last row adds loader threads.</p></div>
+<p>When the loader is the limit, moving its work to the GPU shortens every step. If the GPU is already the limit, a faster loader cannot help.</p></div>
 <figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/speedup.webp">
-    <img src="assets/gifs/speedup.gif" width="800" height="450" loading="lazy" data-name="speedup" alt="Training steps finished in the same time for four loader set-ups. Moving transforms, coil combination and more threads into place raises the count at each row.">
-  </picture>
-  <figcaption><span>One VAE-GAN on one V100, played in real time. Results depend on the model: if the GPU is already the limit, the loader cannot help.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/speedup.webp">
+<img src="assets/gifs/speedup.gif" width="1440" height="900" loading="lazy" data-name="speedup" alt="Four bars count training steps for nine seconds. They end at 30, 73, 81 and 111 steps.">
+</picture>
+<figcaption><span>One VAE-GAN on one V100, played in real time. The last row was measured before coil combination moved to the GPU.</span></figcaption>
 </figure>
 </div>
-<div class="step">
+<div class="pair">
+<div class="scene">
 <div class="text"><h3>Prefetching</h3>
 <p>The next batch is copied while the current one is being used, so a step can start at once.</p></div>
 <figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/prefetch.webp">
-    <img src="assets/gifs/prefetch.gif" width="800" height="450" loading="lazy" data-name="prefetch" alt="Two timelines. Without prefetching the GPU waits before every step. With prefetching the next batch is copied while the GPU works.">
-  </picture>
-  <figcaption><span>250 MiB batches on a V100, slowed down.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/prefetch.webp">
+<img src="assets/gifs/prefetch.gif" width="1440" height="900" loading="lazy" data-name="prefetch" alt="Two timelines. When each copy happens before its training step, five batches finish and the GPU waits 150 ms. When the next batch is copied during training, eight finish and it waits 25 ms.">
+</picture>
+<figcaption><span>250 MiB batches on a V100.</span></figcaption>
 </figure>
 </div>
-<div class="step">
+<div class="scene">
 <div class="text"><h3>Patch queue</h3>
 <p>One volume gives many patches. The queue shuffles them so that a batch mixes subjects, and each file is read once.</p></div>
 <figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/patch_queue.webp">
-    <img src="assets/gifs/patch_queue.gif" width="800" height="450" loading="lazy" data-name="patch queue" alt="Patches from three subjects are shuffled into a queue, and each batch mixes subjects.">
-  </picture>
-  <figcaption><span>Three subjects, a shuffled queue and batches of four.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/patch_queue.webp">
+<img src="assets/gifs/patch_queue.gif" width="1440" height="900" loading="lazy" data-name="patch queue" alt="Patches from three brain scans are shuffled into a queue of twelve. A batch of four patches holds all three subjects.">
+</picture>
+<figcaption><span>Three subjects, a shuffled queue and a batch of four.</span></figcaption>
 </figure>
 </div>
-<div class="step">
-<div class="text"><h3>Staging</h3>
-<p>On a cluster, files move to the node's fast memory disk while the first batches are read from shared storage.</p></div>
+</div>
+<div class="scene wide">
+<div class="text"><h3>Staging on a cluster</h3>
+<p>Files move to the node's fast memory disk while the first batches are read from shared storage.</p></div>
 <figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/staging.webp">
-    <img src="assets/gifs/staging.gif" width="800" height="450" loading="lazy" data-name="staging" alt="Files are copied to the compute node while training already runs, compared with copying everything first.">
-  </picture>
-  <figcaption><span>Measured with a cold cache and four threads. The copy is driven by <a href="spectramr.html">spectraMR</a>.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/staging.webp">
+<img src="assets/gifs/staging.gif" width="1440" height="900" loading="lazy" data-name="staging" alt="Two set-ups load 21.6 GB. The one that copies everything first needs 123 seconds for 2,000 batches. The one that trains during the copy needs 77 seconds.">
+</picture>
+<figcaption><span>Measured with a cold cache and four threads. Once the files are cached, both ways are equally fast. The copy is driven by <a href="spectramr.html">spectraMR</a>.</span></figcaption>
 </figure>
 </div>
 </section>
 
-<section>
+<section id="operations">
 <h2>MRI operations</h2>
 <div class="pair">
-<div><h3>Coil combination</h3><p>Each receive coil sees part of the head. Their images are weighted by coil maps and added.</p><figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/coils.webp">
-    <img src="assets/gifs/coils.gif" width="800" height="450" loading="lazy" data-name="coils" alt="Four coil images are weighted by their maps and added into one combined brain image.">
-  </picture>
-  <figcaption><span>Four coils of one slice.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
-</figure></div>
-<div><h3>Sampling masks</h3><p>Ten mask families decide which part of k-space is measured. The same seed always gives the same mask.</p><figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/acceleration_masks.webp">
-    <img src="assets/gifs/acceleration_masks.gif" width="800" height="450" loading="lazy" data-name="acceleration masks" alt="Ten families of k-space sampling masks at rising acceleration, each with the image it gives before reconstruction.">
-  </picture>
-  <figcaption><span>Left of each pair: the mask. Right: the image without reconstruction.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
-</figure></div>
-<div><h3>Radial sampling</h3><p>Spokes at the golden angle cover k-space evenly, however many you measure.</p><figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/radial.webp">
-    <img src="assets/gifs/radial.gif" width="800" height="450" loading="lazy" data-name="radial" alt="A brain image sharpens as radial spokes are added, with direct gridding and with an L1 wavelet reconstruction.">
-  </picture>
-  <figcaption><span>The same spokes, gridded directly and reconstructed with an L1 wavelet prior.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
-</figure></div>
-<div><h3>Iterative reconstruction</h3><p>More than 100 named methods, from CG-SENSE to parameter mapping, share one <code>solve</code> call.</p><figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/reconstruction.webp">
-    <img src="assets/gifs/reconstruction.gif" width="800" height="450" loading="lazy" data-name="reconstruction" alt="Four iterative solvers remove aliasing from an undersampled brain image over their iterations.">
-  </picture>
-  <figcaption><span>Four solvers at one in three lines, iteration by iteration.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
-</figure></div>
+<div class="scene">
+<div class="text"><h3>Coil combination</h3>
+<p>Each receive coil sees part of the head. Their images are weighted by coil maps and added.</p></div>
+<figure class="film">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/coils.webp">
+<img src="assets/gifs/coils.gif" width="1260" height="788" loading="lazy" data-name="coils" alt="Four coil images are weighted by their sensitivity maps and added into one brain image.">
+</picture>
+<figcaption><span>Four coils of one slice.</span></figcaption>
+</figure>
 </div>
-<div class="step">
+<div class="scene">
+<div class="text"><h3>Sampling masks</h3>
+<p>Ten mask families decide which part of k-space is measured. The same seed always gives the same mask.</p></div>
+<figure class="film">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/acceleration_masks.webp">
+<img src="assets/gifs/acceleration_masks.gif" width="1260" height="788" loading="lazy" data-name="acceleration masks" alt="Eight k-space sampling masks lose points as acceleration rises from 1 to 16. The image beside each mask gets blurred or streaked.">
+</picture>
+<figcaption><span>Eight of the ten families. The image is shown without reconstruction.</span></figcaption>
+</figure>
+</div>
+</div>
+<div class="pair">
+<div class="scene">
+<div class="text"><h3>Radial sampling</h3>
+<p>Spokes at the golden angle cover k-space evenly, however many you measure.</p></div>
+<figure class="film">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/radial.webp">
+<img src="assets/gifs/radial.gif" width="1260" height="788" loading="lazy" data-name="radial" alt="A brain image sharpens as the number of radial spokes grows from 3 to 233. At each step the L1 wavelet reconstruction scores higher than gridding.">
+</picture>
+<figcaption><span>The same spokes, gridded directly and reconstructed with an L1 wavelet prior.</span></figcaption>
+</figure>
+</div>
+<div class="scene">
+<div class="text"><h3>Iterative reconstruction</h3>
+<p>More than 100 named methods, from CG-SENSE to parameter mapping, share one <code>solve</code> call.</p></div>
+<figure class="film">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/reconstruction.webp">
+<img src="assets/gifs/reconstruction.gif" width="1260" height="788" loading="lazy" data-name="reconstruction" alt="Four iterative solvers reduce the error of an undersampled brain image over 24 iterations.">
+</picture>
+<figcaption><span>Four solvers with one in three k-space lines. The lower row is the error.</span></figcaption>
+</figure>
+</div>
+</div>
+<div class="scene wide flip">
 <div class="text"><h3>Simulated artefacts</h3>
 <p>Degrade clean scans with noise, motion, field errors and hardware faults, to train or test a model against them.</p></div>
 <figure class="film">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/degradations.webp">
-    <img src="assets/gifs/degradations.gif" width="800" height="450" loading="lazy" data-name="degradations" alt="Fifteen brain images at a time show simulated scanner artefacts growing from none to severe.">
-  </picture>
-  <figcaption><span>The 30 artefacts that change this slice most, from none to severe.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/degradations.webp">
+<img src="assets/gifs/degradations.gif" width="1260" height="788" loading="lazy" data-name="degradations" alt="Eight brain images show scanner artefacts growing from none to severe, among them noise, motion, ghosts and distortion.">
+</picture>
+<figcaption><span>Eight of the 67 artefacts, from none to severe.</span></figcaption>
 </figure>
 </div>
 </section>
@@ -187,14 +211,13 @@ first_two = sio.load(&quot;scan.npy&quot;, selector=(slice(0, 2),)).array</code>
 
 print(solvers.list_solvers())
 print(solvers.solver_meta(&quot;cg_sense&quot;))</code></pre></div>
-<p>The <a href="https://github.com/adnaneGdihi/spectramr_io/blob/main/docs/python-guide.md">Python guide</a> continues to a full reconstruction and a training loop. These functions are not differentiable, so call them outside the part of the model you train through.</p>
+<p>For reconstruction, your tensors decide the device: CPU tensors run on the CPU, CUDA tensors on the GPU. The <a href="https://github.com/adnaneGdihi/spectramr_io/blob/main/docs/python-guide.md">Python guide</a> continues to a full reconstruction and a training loop. These functions are not differentiable, so call them outside the part of the model you train through.</p>
 </section>
-
 </main>
 <footer><div class="wrap">
 <div>
 <p><strong>Not for clinical use.</strong> Both projects are research software. They are not medical devices, and no regulatory authority has evaluated them.</p>
-<p>The brain scans come from <a href="https://doi.org/10.5281/zenodo.8056074">M4Raw</a> (Lyu et al., <a href="https://doi.org/10.1038/s41597-023-02181-4">Scientific Data 10, 264, 2023</a>), under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. They were changed: repetitions were averaged, and the images were combined, resized, degraded and reconstructed.</p>
+<p>The brain scans come from <a href="https://doi.org/10.5281/zenodo.8056074">M4Raw</a> (Lyu et al., <a href="https://doi.org/10.1038/s41597-023-02181-4">Scientific Data 10, 264, 2023</a>), under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. They were changed: repetitions were averaged, and the images were combined, cropped, resized, degraded and reconstructed.</p>
 </div>
 <div><strong>spectraMR</strong><ul>
 <li><a href="https://github.com/adnaneGdihi/spectraMR">Source on GitHub</a></li><li><a href="https://spectramr.readthedocs.io/en/latest/">Documentation</a></li><li><a href="https://pypi.org/project/spectramr/">PyPI package</a></li><li><a href="https://doi.org/10.5281/zenodo.22291316">Cite with DOI</a></li><li><a href="https://github.com/adnaneGdihi/spectraMR/blob/main/LICENSE">Apache 2.0 licence</a></li></ul></div>
