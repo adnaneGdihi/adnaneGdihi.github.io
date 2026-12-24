@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spectraMR: train MRI reconstruction models from raw scan files</title>
+<meta name="description" content="Two open-source packages for MRI research: spectraMR trains reconstruction models from one YAML file, and spectramr_io feeds them from raw scan files in Rust and CUDA.">
+<meta property="og:title" content="spectraMR: train MRI reconstruction models from raw scan files">
+<meta property="og:description" content="Two open-source packages for MRI research: spectraMR trains reconstruction models from one YAML file, and spectramr_io feeds them from raw scan files in Rust and CUDA.">
+<meta property="og:image" content="https://adnanegdihi.github.io/assets/img/social.png">
+<meta name="theme-color" content="#e3ecef">
+<link rel="icon" href="assets/img/icon.svg">
+<link rel="preload" href="assets/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+<script src="assets/scanner.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+<a class="home" href="index.html">spectraMR</a>
+<nav aria-label="Main"><a href="index.html" aria-current="page">Overview</a><a href="spectramr.html">spectraMR</a><a href="spectramr-io.html">spectramr_io</a><a href="https://spectramr.readthedocs.io/en/latest/">Docs</a></nav>
+</header>
+<main id="main" class="wrap">
+
+<div class="intro">
+<h1>Train MRI reconstruction models from raw scan files</h1>
+<p class="lead"><a class="mr" href="spectramr.html">spectraMR</a> trains and evaluates the models. <a class="io" href="spectramr-io.html">spectramr_io</a> reads the scans and keeps the GPU supplied. Both are open source.</p>
+</div>
+<div class="scanner">
+<figure><canvas id="kspace" width="256" height="256" role="img" aria-label="k-space of a brain slice. Measured samples are blue."></canvas>
+<figcaption>What the scanner measures: k-space. Drag here to measure more.</figcaption></figure>
+<figure><canvas id="image" width="256" height="256" role="img" aria-label="The brain image given by the measured samples alone."></canvas>
+<figcaption>The image those measurements give, before any reconstruction.</figcaption></figure>
+<div class="panel">
+<div><output id="speed" for="amount">–</output><span>fewer samples than a full scan</span></div>
+<fieldset><legend>Sampling pattern</legend><button type="button" data-pattern="lines" aria-pressed="true">Lines</button><button type="button" data-pattern="spokes" aria-pressed="false">Spokes</button></fieldset>
+<div><label for="amount" id="share">25% of k-space measured</label><input id="amount" type="range" min="1" max="100" value="25"></div>
+<button type="button" id="clear">Clear k-space</button>
+<p>Fewer samples make a faster scan and a worse image. Closing that gap is what these tools are for.</p>
+</div>
+</div>
+<noscript><p>This demo needs JavaScript. The animations below work without it.</p></noscript>
+
+<section>
+<h2>How the two fit together</h2>
+<p>spectraMR gets all its data through spectramr_io. You can also use spectramr_io alone, in any PyTorch or NumPy project.</p>
+<figure class="film">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/system.webp">
+    <img src="assets/gifs/system.gif" width="960" height="540" loading="lazy" data-name="two packages, one run" alt="Diagram. spectramr_io reads files, transforms them and fills a patch queue. Batches go down to the spectraMR training step, model and losses, and results go back up to be written.">
+  </picture>
+  <figcaption><span>Orange is Rust and CUDA. Blue is Python and PyTorch. Gradients stay inside PyTorch.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+</figure>
+</section>
+
+<section class="pair">
+<div>
+<h2 class="mr">spectraMR</h2>
+<p>A research framework for MRI reconstruction, super-resolution, quantitative mapping and generative models. You describe an experiment in one YAML file, and the framework checks it, trains it and reports on it.</p>
+<figure class="film">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/data_consistency.webp">
+    <img src="assets/gifs/data_consistency.gif" width="960" height="540" loading="lazy" data-name="data consistency" alt="Measured k-space lines are placed over an estimate. The combined image scores 25.6 dB, against 22.8 dB for the measured lines alone and 22.7 dB for the estimate.">
+  </picture>
+  <figcaption><span>Computed with spectraMR's own Fourier transform and data-consistency layer. A blurred copy of the scan stands in for the network output.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+</figure>
+<p><a href="spectramr.html">How spectraMR works</a></p>
+</div>
+<div>
+<h2 class="io">spectramr_io</h2>
+<p>A Rust library with a Python interface. It reads and writes MRI file formats, builds training batches on the CPU or the GPU, and reconstructs images with classical solvers.</p>
+<figure class="film">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/reconstruction.webp">
+    <img src="assets/gifs/reconstruction.gif" width="800" height="450" loading="lazy" data-name="reconstruction" alt="Four iterative solvers remove aliasing from an undersampled brain image over their iterations.">
+  </picture>
+  <figcaption><span>Four of the library's solvers on a slice with one in three k-space lines measured.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+</figure>
+<p><a href="spectramr-io.html">How spectramr_io works</a></p>
+</div>
+</section>
+
+<section>
+<h2>What happens in a run</h2>
+<ol class="steps">
+<li><div class="step">
+<div class="text"><h3>Describe it in YAML</h3>
+<p>Models, training strategies and losses are chosen by name. To compare two networks, change one line.</p><p>A name that does not exist is an error, never a silent default.</p></div>
+<figure class="film">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/registry.webp">
+    <img src="assets/gifs/registry.gif" width="960" height="540" loading="lazy" data-name="registry" alt="Lines in a YAML file are matched to entries in the model, strategy and loss registries. Changing a name changes what is built, and a misspelled name gives an error.">
+  </picture>
+  <figcaption><span>The YAML is shortened. A complete file also declares its data, optimizer and metrics.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+</figure>
+</div></li>
+<li><div class="step">
+<div class="text"><h3>Audit it</h3>
+<p>Most broken experiments can be spotted before they use a GPU. The audit runs the cheap checks first and stops at the first failure.</p></div>
+<figure class="film">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/audit.webp">
+    <img src="assets/gifs/audit.gif" width="960" height="540" loading="lazy" data-name="audit" alt="Four configurations go through four audit tiers. Three stop at tier 0, 1 and 2 with a named error. The fourth passes all of them.">
+  </picture>
+  <figcaption><span>Times are per configuration. <code>spectramr audit</code> covers tiers 0 and 1, <code>--probe</code> adds tier 2, and tier 3 is a short training run on your data.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+</figure>
+</div></li>
+<li><div class="step">
+<div class="text"><h3>Feed the GPU</h3>
+<p>spectramr_io decodes volumes on CPU threads ahead of time. Coil combination, degradation, augmentation and normalization run on the GPU.</p></div>
+<figure class="film">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/data_path.webp">
+    <img src="assets/gifs/data_path.gif" width="800" height="450" loading="lazy" data-name="data path" alt="Volumes move from storage through CPU threads and pinned memory to transforms, a patch queue and training on the GPU.">
+  </picture>
+  <figcaption><span>The times were measured for one VAE-GAN on one V100. A training that the GPU already limits does not get faster.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+</figure>
+</div></li>
+<li><div class="step">
+<div class="text"><h3>Train it</h3>
+<p>The strategy defines the training step: what goes in, what the output is compared with, and which networks are updated.</p></div>
+<figure class="film">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/strategies.webp">
+    <img src="assets/gifs/strategies.gif" width="960" height="540" loading="lazy" data-name="strategies" alt="Diagrams of four training steps: reconstruction, adversarial, cold diffusion and self-supervised.">
+  </picture>
+  <figcaption><span>Schematic. The names at the bottom right are the values you write in the YAML.</span><button class="toggle" type="button" hidden>Pause</button></figcaption>
+</figure>
+</div></li>
+</ol>
+</section>
+
+<section id="start">
+<h2>Install</h2>
+<div class="pair">
+<div><h3 class="mr">spectraMR</h3>
+<div class="code short"><pre tabindex="0"><code>pip install &quot;spectramr[mri] @ git+https://github.com/adnaneGdihi/spectraMR&quot;</code></pre></div>
+<p>Python 3.12 or newer. Training needs an NVIDIA GPU unless you ask for the CPU. This installs the current version from GitHub, with spectramr_io included.</p>
+<p><a href="spectramr.html#start">First steps with spectraMR</a></p></div>
+<div><h3 class="io">spectramr_io</h3>
+<div class="code short"><pre tabindex="0"><code>pip install spectramr-io</code></pre></div>
+<p>Python 3.12 or newer on 64-bit Intel or AMD Linux. The same package runs with or without a GPU, and you do not need the CUDA toolkit.</p>
+<p><a href="spectramr-io.html#start">First steps with spectramr_io</a></p></div>
+</div>
+</section>
+
+</main>
+<footer><div class="wrap">
+<div>
+<p><strong>Not for clinical use.</strong> Both projects are research software. They are not medical devices, and no regulatory authority has evaluated them.</p>
+<p>The brain scans come from <a href="https://doi.org/10.5281/zenodo.8056074">M4Raw</a> (Lyu et al., <a href="https://doi.org/10.1038/s41597-023-02181-4">Scientific Data 10, 264, 2023</a>), under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. They were changed: repetitions were averaged, and the images were combined, resized, degraded and reconstructed.</p>
+</div>
+<div><strong>spectraMR</strong><ul>
+<li><a href="https://github.com/adnaneGdihi/spectraMR">Source on GitHub</a></li><li><a href="https://spectramr.readthedocs.io/en/latest/">Documentation</a></li><li><a href="https://pypi.org/project/spectramr/">PyPI package</a></li><li><a href="https://doi.org/10.5281/zenodo.22291316">Cite with DOI</a></li><li><a href="https://github.com/adnaneGdihi/spectraMR/blob/main/LICENSE">Apache 2.0 licence</a></li></ul></div>
+<div><strong>spectramr_io</strong><ul>
+<li><a href="https://github.com/adnaneGdihi/spectramr_io">Source on GitHub</a></li><li><a href="https://github.com/adnaneGdihi/spectramr_io/blob/main/docs/python-guide.md">Python guide</a></li><li><a href="https://pypi.org/project/spectramr-io/">PyPI package</a></li><li><a href="https://doi.org/10.5281/zenodo.25610808">Cite with DOI</a></li><li><a href="https://github.com/adnaneGdihi/spectramr_io/blob/main/LICENSE">Apache 2.0 licence</a></li></ul></div>
+</div></footer>
+</body>
+</html>

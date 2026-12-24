@@ -1,0 +1,135 @@
+@font-face { font-family: "Familjen Grotesk"; src: url(fonts/familjen-grotesk-latin-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Atkinson Next"; src: url(fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Atkinson Mono"; src: url(fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+
+/* A radiology lightbox: a cool, evenly lit panel with dark films clipped to it. */
+:root {
+  --panel: #e3ecef;
+  --lit: #f6fafb;
+  --ink: #12222b;
+  --soft: #435863;
+  --rail: #b4c5cc;
+  --film: #101010;
+  --mr: #0b5a9c;
+  --io: #a33f0c;
+  --head: "Familjen Grotesk", "Segoe UI", sans-serif;
+  --body: "Atkinson Next", "Segoe UI", sans-serif;
+  --mono: "Atkinson Mono", ui-monospace, monospace;
+  --gut: clamp(1.1rem, 4vw, 3.5rem);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--panel); color: var(--ink); font: 400 1.125rem/1.55 var(--body); }
+a { color: var(--mr); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--mr); outline-offset: 3px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--lit); padding: 0.5rem 1rem; z-index: 9; }
+
+.wrap { max-width: 78rem; margin: 0 auto; padding: 0 var(--gut); }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1.8rem; padding-top: 1.3rem; padding-bottom: 1.3rem; }
+.top .home { font: 700 1.3rem var(--head); color: var(--ink); text-decoration: none; margin-right: auto; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; }
+.top nav a { color: var(--ink); text-decoration: none; padding: 0.2rem 0; border-bottom: 3px solid transparent; }
+.top nav a:hover { border-color: var(--rail); }
+.top nav a[aria-current] { border-color: currentColor; }
+
+h1, h2, h3 { font-family: var(--head); font-weight: 600; line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.3rem, 4.9vw, 3.8rem); max-width: 20ch; }
+h2 { font-size: clamp(1.8rem, 3.3vw, 2.7rem); max-width: 24ch; }
+h3 { font-size: clamp(1.35rem, 2vw, 1.65rem); line-height: 1.15; }
+p { margin: 0 0 1rem; max-width: 62ch; }
+.lead { font-size: 1.3rem; line-height: 1.45; color: var(--soft); max-width: 46ch; }
+.mr { color: var(--mr); }
+.io { color: var(--io); }
+section { padding: clamp(2.8rem, 6vw, 5.5rem) 0 0; }
+section > h2 + p { margin-top: 1rem; }
+
+.intro { display: grid; grid-template-columns: 1.25fr 1fr; gap: 1.5rem 3rem; align-items: end; padding-top: clamp(1.5rem, 4vw, 3.5rem); }
+.intro p { margin: 0; }
+
+/* A film: dark, clipped to the rail along its top edge. */
+.film { position: relative; margin: 1.9rem 0 0; }
+.film picture, .scanner { position: relative; display: block; background: var(--film); border-radius: 3px; box-shadow: 0 0 0 1px #0002, 0 14px 30px -18px #12222b99; }
+.film::before { content: ""; position: absolute; z-index: 1; top: -9px; left: 50%; width: 5.5rem; height: 16px; margin-left: -2.75rem; border-radius: 2px; background: linear-gradient(#f4f8f9, #9fb2ba); box-shadow: 0 1px 3px #0006; }
+.film img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.film figcaption { display: flex; gap: 1.2rem; justify-content: space-between; align-items: flex-start; margin-top: 0.7rem; font-size: 1rem; line-height: 1.45; color: var(--soft); }
+.film figcaption span { max-width: 68ch; }
+button { font: 500 1rem/1 var(--body); color: var(--ink); background: var(--lit); border: 1px solid var(--rail); border-radius: 3px; padding: 0.55rem 0.9rem; cursor: pointer; }
+button:hover { border-color: var(--ink); }
+.toggle { flex: none; min-width: 4.8rem; }
+
+/* The scanner in the opening. */
+.scanner { margin-top: 2.4rem; padding: clamp(0.9rem, 2.2vw, 1.8rem); color: #fff; display: grid; grid-template-columns: 1fr 1fr 17rem; gap: clamp(0.9rem, 2.2vw, 1.8rem); }
+.scanner figure { margin: 0; }
+.scanner canvas { display: block; width: 100%; aspect-ratio: 1; background: #000; image-rendering: auto; }
+#kspace { cursor: crosshair; touch-action: none; }
+.scanner figcaption { margin-top: 0.6rem; color: #c3cdd1; font-size: 1rem; line-height: 1.35; }
+.panel { display: flex; flex-direction: column; gap: 1.2rem; }
+.panel output { font: 600 3.1rem/1 var(--head); display: block; }
+.panel output + span { color: #c3cdd1; }
+.panel fieldset { border: 0; padding: 0; margin: 0; display: flex; }
+.panel legend, .panel label { padding: 0; margin-bottom: 0.5rem; display: block; }
+.panel fieldset button { flex: 1; border-radius: 0; }
+.panel button { background: #1d2224; color: #fff; border-color: #56656c; }
+.panel button:hover { border-color: #fff; }
+.panel button[aria-pressed="true"] { background: #fff; color: #101010; }
+.panel input { width: 100%; accent-color: #5aa9ff; height: 1.6rem; }
+.panel p { margin: auto 0 0; color: #c3cdd1; font-size: 1rem; line-height: 1.4; }
+.scanner :focus-visible { outline-color: #5aa9ff; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(1.5rem, 4vw, 3.5rem); }
+/* Subgrid keeps the paragraphs and films of neighbours level. */
+.pair > div { min-width: 0; display: grid; grid-template-rows: subgrid; grid-row: span 4; align-content: start; }
+.pair > div > * { min-width: 0; }
+.pair h2 { margin-bottom: 1rem; }
+.pair h3 { margin: 2.2rem 0 0.7rem; }
+.pair .film + p { margin-top: 1.2rem; }
+.step { display: grid; grid-template-columns: 20rem 1fr; gap: 1rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; margin-top: clamp(2.2rem, 5vw, 4rem); }
+.step .text { padding-top: 1.9rem; }
+.step > * { min-width: 0; }
+.step h3 { margin-bottom: 0.7rem; }
+.step .film { margin-top: 1.9rem; }
+ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+ol.steps > li { counter-increment: s; }
+ol.steps h3::before { content: counter(s) ". "; }
+
+pre { margin: 0; padding: 1rem 1.1rem; background: var(--lit); border: 1px solid var(--rail); border-radius: 3px; overflow-x: auto; font: 400 0.98rem/1.55 var(--mono); }
+code { font-family: var(--mono); font-size: 0.95em; }
+pre code { font-size: 1em; }
+.code { position: relative; min-width: 0; margin: 1rem 0 1.2rem; }
+.code.short pre { font-size: 0.92rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code .copy { position: absolute; top: 0.5rem; right: 0.5rem; padding: 0.4rem 0.6rem; font-size: 0.9rem; z-index: 1; }
+.code pre { padding-right: 5.2rem; }
+.facts { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 1.2rem 2rem; margin: 2.4rem 0 0; padding: 1.3rem 0 0; border-top: 1px solid var(--rail); }
+.facts div { display: flex; flex-direction: column-reverse; }
+.facts dt { color: var(--soft); }
+.facts dd { margin: 0; font: 600 2.1rem/1.1 var(--head); }
+table { border-collapse: collapse; width: 100%; margin: 1.4rem 0; }
+th, td { text-align: left; vertical-align: top; padding: 0.65rem 1.2rem 0.65rem 0; border-bottom: 1px solid var(--rail); }
+th { font-weight: 600; }
+.scroll { overflow-x: auto; }
+
+footer { margin-top: clamp(4rem, 8vw, 7rem); padding: 2.2rem 0 3rem; background: var(--lit); border-top: 1px solid var(--rail); font-size: 1rem; }
+footer .wrap { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 1.5rem 3rem; }
+footer ul { list-style: none; margin: 0.4rem 0 0; padding: 0; }
+footer li { padding: 0.2rem 0; }
+
+@media (max-width: 62rem) {
+  .scanner { grid-template-columns: 1fr 1fr; }
+  .panel { grid-column: 1 / -1; }
+  .panel p { margin: 0; }
+  .step { grid-template-columns: 1fr; }
+  .step .text { padding-top: 0; }
+}
+@media (max-width: 44rem) {
+  .intro, .pair, footer .wrap { grid-template-columns: 1fr; }
+  .pair > div { display: block; }
+  .pair > div + div { margin-top: 2.5rem; }
+  .facts { grid-template-columns: 1fr 1fr; }
+  .film figcaption { flex-direction: column; }
+  /* The films carry small text, so on a phone they run to the screen edges. */
+  .film picture { margin: 0 calc(-1 * var(--gut)); border-radius: 0; }
+  .scanner { margin-left: calc(-1 * var(--gut)); margin-right: calc(-1 * var(--gut)); gap: 0.7rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
