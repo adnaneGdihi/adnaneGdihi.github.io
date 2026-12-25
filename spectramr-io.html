@@ -5,13 +5,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>spectramr_io: how the data library works</title>
-<meta name="description" content="How spectramr_io reads MRI files, feeds a GPU and reconstructs images from Python, with Rust threads and CUDA kernels. Explained in animations.">
+<meta name="description" content="How spectramr_io reads MRI files, feeds a GPU, simulates scanner artefacts and reconstructs images from Python, with Rust threads and CUDA kernels. Explained in animations.">
 <meta property="og:title" content="spectramr_io: how the data library works">
-<meta property="og:description" content="How spectramr_io reads MRI files, feeds a GPU and reconstructs images from Python, with Rust threads and CUDA kernels. Explained in animations.">
+<meta property="og:description" content="How spectramr_io reads MRI files, feeds a GPU, simulates scanner artefacts and reconstructs images from Python, with Rust threads and CUDA kernels. Explained in animations.">
 <meta property="og:image" content="https://adnanegdihi.github.io/assets/img/social.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#e3ecef">
-<link rel="icon" href="assets/img/icon.svg">
+<meta name="theme-color" content="#18242c">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/touch-icon.png">
 <link rel="preload" href="assets/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js" defer></script>
@@ -19,15 +21,16 @@
 <body class="io-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap top">
-<a class="home" href="index.html">spectraMR</a>
+<a class="home" href="index.html"><img src="assets/img/icon.svg" width="40" height="40" alt="">spectraMR</a>
 <nav aria-label="Main"><a href="index.html">Overview</a><a href="spectramr.html">spectraMR</a><a href="spectramr-io.html" aria-current="page">spectramr_io</a><a href="https://spectramr.readthedocs.io/en/latest/">Docs</a></nav>
 </header>
 <main id="main" class="wrap">
 <div class="intro">
 <h1>MRI files in, training batches out</h1>
 <p class="lead">spectramr_io reads scans, feeds a GPU and reconstructs images. The work runs in Rust and CUDA, and you call it from Python.</p>
+<div class="install"><div><span class="io">Install</span><div class="code short"><pre tabindex="0"><code>pip install spectramr-io</code></pre></div></div></div>
 </div>
-<nav class="toc" aria-label="On this page"><a href="#architecture">Architecture</a><a href="#formats">Formats</a><a href="#loading">Loading</a><a href="#operations">Operations</a><a href="#start">First steps</a></nav>
+<nav class="toc" aria-label="On this page"><a href="#architecture">Architecture</a><a href="#formats">Formats</a><a href="#loading">Loading</a><a href="#operations">Operations</a><a href="#reconstruction">Reconstruction</a><a href="#degradations">Degradations</a><a href="#start">First steps</a><a href="#cite">Cite</a></nav>
 
 <section id="architecture">
 <h2>Architecture</h2>
@@ -156,6 +159,21 @@
 </figure>
 </div>
 </div>
+</section>
+
+<section id="reconstruction">
+<h2>Reconstruction</h2>
+<div class="scene wide">
+<div class="text"><h3>110 methods, one call</h3>
+<p>Name a method and pass your data to <code>solve</code>. The list runs from coil unfolding and compressed sensing to maps of T1, diffusion and blood flow.</p><p>Each method states what it needs, what it minimises and the paper it comes from.</p></div>
+<figure class="film">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/solver_wall.webp">
+<img src="assets/gifs/solver_wall.gif" width="1440" height="900" loading="lazy" data-name="solver wall" alt="A wall of 110 squares fills up, one square per reconstruction method, in eight coloured groups: parallel imaging, sparse, low rank, dynamic, spirals spokes and EPI, image and coils together, fields and phase, and tissue maps.">
+</picture>
+<figcaption><span>Registered in version 0.1.0; the eight groups are ours.</span></figcaption>
+</figure>
+</div>
 <div class="pair">
 <div class="scene">
 <div class="text"><h3>Radial sampling</h3>
@@ -170,7 +188,7 @@
 </div>
 <div class="scene">
 <div class="text"><h3>Iterative reconstruction</h3>
-<p>More than 100 named methods, from CG-SENSE to parameter mapping, share one <code>solve</code> call.</p></div>
+<p>Solvers improve an image step by step until it fits the measured k-space and the prior you chose.</p></div>
 <figure class="film">
 <picture>
 <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/reconstruction.webp">
@@ -180,9 +198,13 @@
 </figure>
 </div>
 </div>
-<div class="scene wide flip">
-<div class="text"><h3>Simulated artefacts</h3>
-<p>Degrade clean scans with noise, motion, field errors and hardware faults, to train or test a model against them.</p></div>
+</section>
+
+<section id="degradations">
+<h2>Degradations</h2>
+<div class="scene wide">
+<div class="text"><h3>Make a clean scan imperfect</h3>
+<p>Add noise, motion, field errors and hardware faults to clean scans, to train a model on them or to test how it copes.</p><p>One number from 0 to 1 sets how severe each one is.</p></div>
 <figure class="film">
 <picture>
 <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/degradations.webp">
@@ -191,12 +213,49 @@
 <figcaption><span>Eight of the 67 artefacts, from none to severe.</span></figcaption>
 </figure>
 </div>
+<div class="scene wide flip">
+<div class="text"><h3>Combine them</h3>
+<p>Real scans rarely have one fault. A chain applies several in order, each at its own severity. The same seed gives the same image, whatever the batch size or number of threads.</p></div>
+<figure class="film">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/degradation_chain.webp">
+<img src="assets/gifs/degradation_chain.gif" width="1260" height="788" loading="lazy" data-name="degradation chain" alt="Five degradations are added to one brain image in turn: coil shading, signal loss near air, radio interference, breathing and noise.">
+</picture>
+<figcaption><span>Computed with <code>DegradationChain</code>. The bars show the severity.</span></figcaption>
+</figure>
+</div>
+<div class="code"><pre tabindex="0"><code>import numpy as np
+from spectramr_io.degradation_chain import ChainLink, DegradationChain
+
+image = np.random.default_rng(0).random((1, 1, 128, 128), dtype=np.float32)
+chain = DegradationChain([
+    ChainLink(&quot;bias&quot;, 0.45),
+    ChainLink(&quot;respiratory_motion&quot;, 0.12),
+    ChainLink(&quot;complex_gaussian&quot;, 0.75),
+])
+degraded = chain.apply(image, seed=7)</code></pre></div>
+<p>For a batch that is already on the GPU, <code>gpu.degrade</code> applies one degradation there:</p>
+<div class="code"><pre tabindex="0"><code>import torch
+from spectramr_io import gpu
+
+batch = torch.rand(8, 1, 128, 128, dtype=torch.complex64, device=&quot;cuda&quot;)
+noisy = gpu.degrade(&quot;physics_registry&quot;, &quot;complex_gaussian&quot;, batch, 0.4, master_seed=7)</code></pre></div>
+<div class="scroll"><table>
+<tr><th scope="col">Family</th><th scope="col">Examples</th></tr>
+<tr><td>Noise and signal level</td><td>Gaussian and Rician noise, coil shading, clipping, receiver gain drift</td></tr>
+<tr><td>k-space and sampling</td><td>Missing lines, spokes, spikes, radio interference, ringing, partial Fourier</td></tr>
+<tr><td>Motion and phase</td><td>Head motion, breathing, pulsation, flow ghosts, vibration, gradient delays</td></tr>
+<tr><td>Magnetic field</td><td>B0 distortion, susceptibility, metal, chemical shift, uneven transmit field</td></tr>
+<tr><td>Coils</td><td>Correlated noise, a coil that drops out, leftover aliasing from parallel imaging</td></tr>
+<tr><td>Geometry</td><td>Warping, gradient nonlinearity, scaling drift</td></tr>
+<tr><td>Sequence and contrast</td><td>T1 and T2 blur, failed fat suppression, field strength, compressed-sensing artefacts</td></tr>
+</table></div>
+<p>Some need more than the image, such as tissue maps or several coils, and say so when they are missing. Rician noise, fat suppression and compressed-sensing artefacts also need spectraMR installed and <code>import spectramr.core.native_extension</code> first. A chain refuses four that you can still apply on their own with <code>degrade_into</code>: ringing, off-resonance (<code>b0</code>), chemical shift and gradient nonlinearity. The <a href="https://github.com/adnaneGdihi/spectramr_io/blob/main/docs/degradations.md">degradation table</a> lists every name.</p>
 </section>
 
 <section id="start">
 <h2>First steps</h2>
-<div class="code short"><pre tabindex="0"><code>pip install spectramr-io torch</code></pre></div>
-<p>Write a volume, then read part of it back:</p>
+<p>These examples also need PyTorch (<code>pip install torch</code>). Write a volume, then read part of it back:</p>
 <div class="code"><pre tabindex="0"><code>import numpy as np
 import spectramr_io as sio
 
@@ -212,6 +271,19 @@ first_two = sio.load(&quot;scan.npy&quot;, selector=(slice(0, 2),)).array</code>
 print(solvers.list_solvers())
 print(solvers.solver_meta(&quot;cg_sense&quot;))</code></pre></div>
 <p>For reconstruction, your tensors decide the device: CPU tensors run on the CPU, CUDA tensors on the GPU. The <a href="https://github.com/adnaneGdihi/spectramr_io/blob/main/docs/python-guide.md">Python guide</a> continues to a full reconstruction and a training loop. These functions are not differentiable, so call them outside the part of the model you train through.</p>
+</section>
+
+<section id="cite">
+<h2>Cite spectramr_io</h2>
+<div class="single cite"><div><div class="code prose"><pre tabindex="0"><code>Gdihi, A. (2026). spectramr_io: MRI data I/O, loading, degradation and reconstruction kernels in Rust and CUDA (Version 0.1.0) [Computer software]. https://doi.org/10.5281/zenodo.25610808</code></pre></div>
+<details><summary>BibTeX</summary><div class="code"><pre tabindex="0"><code>@software{gdihi2026spectramrio,
+  author  = {Gdihi, Adnane},
+  title   = {{spectramr\_io}: {MRI} data {I/O}, loading, degradation and reconstruction kernels in {Rust} and {CUDA}},
+  year    = {2026},
+  version = {0.1.0},
+  doi     = {10.5281/zenodo.25610808},
+  url     = {https://github.com/adnaneGdihi/spectramr_io}
+}</code></pre></div></details></div></div>
 </section>
 </main>
 <footer><div class="wrap">

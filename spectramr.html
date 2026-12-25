@@ -5,13 +5,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>spectraMR: how the framework works</title>
-<meta name="description" content="How spectraMR turns one YAML file into a checked, trained and evaluated MRI reconstruction experiment. Architecture, audit, training strategies, physics and plugins, in animations.">
+<meta name="description" content="How spectraMR turns one YAML file into a checked, trained and evaluated MRI reconstruction experiment. Architecture, audit, training strategies, physics, campaigns on SLURM, containers and the dashboard, in animations.">
 <meta property="og:title" content="spectraMR: how the framework works">
-<meta property="og:description" content="How spectraMR turns one YAML file into a checked, trained and evaluated MRI reconstruction experiment. Architecture, audit, training strategies, physics and plugins, in animations.">
+<meta property="og:description" content="How spectraMR turns one YAML file into a checked, trained and evaluated MRI reconstruction experiment. Architecture, audit, training strategies, physics, campaigns on SLURM, containers and the dashboard, in animations.">
 <meta property="og:image" content="https://adnanegdihi.github.io/assets/img/social.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#e3ecef">
-<link rel="icon" href="assets/img/icon.svg">
+<meta name="theme-color" content="#18242c">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/touch-icon.png">
 <link rel="preload" href="assets/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js" defer></script>
@@ -19,15 +21,16 @@
 <body class="mr-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap top">
-<a class="home" href="index.html">spectraMR</a>
+<a class="home" href="index.html"><img src="assets/img/icon.svg" width="40" height="40" alt="">spectraMR</a>
 <nav aria-label="Main"><a href="index.html">Overview</a><a href="spectramr.html" aria-current="page">spectraMR</a><a href="spectramr-io.html">spectramr_io</a><a href="https://spectramr.readthedocs.io/en/latest/">Docs</a></nav>
 </header>
 <main id="main" class="wrap">
 <div class="intro">
 <h1>One YAML file, one MRI experiment</h1>
 <p class="lead">spectraMR is a PyTorch framework for MRI reconstruction, super-resolution, quantitative mapping and generative models.</p>
+<div class="install"><div><span class="mr">Install</span><div class="code short"><pre tabindex="0"><code>pip install &quot;spectramr[mri] @ git+https://github.com/adnaneGdihi/spectraMR&quot;</code></pre></div></div></div>
 </div>
-<nav class="toc" aria-label="On this page"><a href="#architecture">Architecture</a><a href="#training">Training</a><a href="#physics">MRI physics</a><a href="#audit">Audit and plugins</a><a href="#scope">Scope</a><a href="#start">First steps</a></nav>
+<nav class="toc" aria-label="On this page"><a href="#architecture">Architecture</a><a href="#training">Training</a><a href="#physics">MRI physics</a><a href="#audit">Audit and plugins</a><a href="#run">Clusters</a><a href="#dashboard">Dashboard</a><a href="#scope">Scope</a><a href="#start">First steps</a><a href="#cite">Cite</a></nav>
 
 <section id="architecture">
 <h2>Architecture</h2>
@@ -60,14 +63,14 @@
 <section id="training">
 <h2>Training</h2>
 <div class="scene wide">
-<div class="text"><h3>Many ways to train</h3>
-<p>Supervised, adversarial, diffusion, variational, self-supervised and physics-driven training share the same data, models and reports. That makes them comparable.</p></div>
+<div class="text"><h3>165 ways to train</h3>
+<p>Set <code>strategy_class</code> to change how a model learns: from pairs of scans, against a second network, by undoing noise, or without any full scan. Every strategy uses the same data, models and reports, which makes them comparable.</p></div>
 <figure class="film">
 <picture>
 <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/strategies.webp">
-<img src="assets/gifs/strategies.gif" width="1440" height="900" loading="lazy" data-name="strategies" alt="Four training steps in turn: reconstruction, adversarial, cold diffusion and self-supervised.">
+<img src="assets/gifs/strategies.gif" width="1440" height="900" loading="lazy" data-name="strategies" alt="A wall of 165 squares fills up, one square per training strategy, in ten coloured families: reconstruction, adversarial, diffusion, flows and bridges, latent and implicit, self-supervised, adapt and protect, field strength, quantitative maps, and acquisition and motion. Each family shows a small sketch and five strategy names.">
 </picture>
-<figcaption><span>Schematic. The name at the top right is the value you write in the YAML.</span></figcaption>
+<figcaption><span>Registered in version 1.4.1; the ten groups are ours. In the sketches, clean scans are references, not network outputs.</span></figcaption>
 </figure>
 </div>
 </section>
@@ -115,6 +118,77 @@
 </div>
 </section>
 
+<section id="run">
+<h2>Run it anywhere</h2>
+<div class="scene wide">
+<div class="text"><h3>Same file, any machine</h3>
+<p>Choose where a run happens with <code>--where</code>. Add <code>--dry-run</code> to read the exact command or batch script before anything starts.</p></div>
+<figure class="film">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/launch.webp">
+<img src="assets/gifs/launch.gif" width="1440" height="900" loading="lazy" data-name="launch" alt="The same launch command runs four times with a different --where value: local, docker, apptainer and slurm. Below it, the command or batch script that each one generates.">
+</picture>
+<figcaption><span>The generated commands are shortened.</span></figcaption>
+</figure>
+</div>
+<div class="code"><pre tabindex="0"><code>spectramr launch arm.yaml                              # this machine
+spectramr launch arm.yaml --where docker --gpus 2
+spectramr launch arm.yaml --where apptainer --gpus 2
+spectramr launch arm.yaml --where slurm --gpus 2 --time 24:00:00 --dry-run</code></pre></div>
+<p>For SLURM, put your allocation account in <code>SPECTRAMR_SLURM_ACCOUNT</code>, or pass <code>--account</code> to <code>launch</code>. Docker and Apptainer use an image that you build, because none is published yet. Name it in <code>SPECTRAMR_DOCKER_IMAGE</code> or <code>SPECTRAMR_APPTAINER_SIF</code>. A Docker run does not inherit your other <code>SPECTRAMR_</code> settings, such as the data folder. See <a href="https://spectramr.readthedocs.io/en/latest/execution_modes.html">execution modes</a>.</p>
+<div class="scene wide flip">
+<div class="text"><h3>Campaigns</h3>
+<p>List every run in one file and submit them together. A SLURM job that reaches its time limit goes back in the queue and continues from its checkpoint. When all jobs have ended, <code>campaign watch</code> scores and compares the runs.</p></div>
+<figure class="film">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/campaign.webp">
+<img src="assets/gifs/campaign.gif" width="1440" height="900" loading="lazy" data-name="campaign" alt="Eight runs of one campaign fill up, four at a time. One reaches its time limit, is requeued and continues. One fails. The other seven are then ranked by score.">
+</picture>
+<figcaption><span>Schematic, with invented scores.</span></figcaption>
+</figure>
+</div>
+<div class="code"><pre tabindex="0"><code>name: acceleration_sweep
+execution: array          # one SLURM job array
+array_concurrency: 4      # four runs at a time
+slurm_defaults: {gpus: 1, time: &quot;24:00:00&quot;}
+experiments:
+  - {name: baseline, config: arms/unet_r4.yaml, role: baseline}
+  - {name: unrolled, config: arms/varnet_r4.yaml}
+  - {name: diffusion, config: arms/cold_r4.yaml}</code></pre></div>
+<div class="code"><pre tabindex="0"><code>spectramr campaign submit sweep.yaml --dry-run
+spectramr campaign submit sweep.yaml
+spectramr campaign watch experiments/results/campaigns/acceleration_sweep</code></pre></div>
+<p>Submit campaigns to SLURM from a clone of the spectraMR repository, because the jobs use its scripts. An array needs the <code>dev</code> branch checked out, and each run records the commit it used. With <code>execution: parallel</code>, every run is a job of its own. Campaigns also run in Docker or Apptainer, one run after another.</p>
+</section>
+
+<section id="dashboard">
+<h2>See every result</h2>
+<div class="scene wide">
+<div class="text"><h3>A dashboard from your output folders</h3>
+<p>One command turns finished campaigns into web pages: a leaderboard, the settings that differ between runs, training curves, scores for each slice, and images.</p><p>The pages are plain files. They open in a browser without a server.</p></div>
+<figure class="film">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/dashboard.webp">
+<img src="assets/gifs/dashboard.gif" width="1440" height="900" loading="lazy" data-name="dashboard" alt="Five views of the spectraMR dashboard: campaigns at a glance, score against acceleration, training curves, scores by slice, and validation images beside their reference.">
+</picture>
+<figcaption><span>The real dashboard, filled with invented runs and scores. The reconstructions in it are blurred copies of the reference.</span></figcaption>
+</figure>
+</div>
+<div class="code"><pre tabindex="0"><code>spectramr report -e my_campaigns --dashboard --out-root hub
+spectramr report -e my_campaigns/acceleration_sweep --compare    # figures and tables</code></pre></div>
+<p>The dashboard needs the <code>viz</code> extra: write <code>spectramr[mri,viz]</code> in the install command. With the <code>tracking</code> extra, <code>--sync-mlflow</code> also copies the runs into a local MLflow store. The <a href="https://spectramr.readthedocs.io/en/latest/reporting.html">reporting guide</a> describes every page.</p>
+<h3>More commands</h3>
+<div class="scroll"><table>
+<tr><th scope="col">Command</th><th scope="col">What it does</th><th scope="col">Extra</th></tr>
+<tr><td><code>spectramr hpo</code></td><td>Searches hyperparameters with Optuna, from a study file</td><td><code>hpo</code></td></tr>
+<tr><td><code>spectramr ablation</code></td><td>Trains a baseline and variants that each change one setting, one after another</td><td>None</td></tr>
+<tr><td><code>spectramr train-distributed</code></td><td>Trains on several GPUs, started through <code>torchrun</code></td><td>None</td></tr>
+<tr><td><code>spectramr profile</code></td><td>Shows where a run spends its time</td><td><code>profile</code></td></tr>
+<tr><td><code>spectramr export</code></td><td>Exports a trained model</td><td><code>export</code></td></tr>
+<tr><td><code>spectramr model-card</code></td><td>Prints the model card of a trained checkpoint</td><td>None</td></tr>
+</table></div>
+</section>
+
 <section id="scope">
 <h2>What it covers</h2>
 <dl class="facts">
@@ -134,7 +208,6 @@
 
 <section id="start">
 <h2>First steps</h2>
-<div class="code short"><pre tabindex="0"><code>pip install &quot;spectramr[mri] @ git+https://github.com/adnaneGdihi/spectraMR&quot;</code></pre></div>
 <p>Run one forward pass through a registered network:</p>
 <div class="code"><pre tabindex="0"><code>import torch
 from spectramr.models.init_registry import populate_model_registry
@@ -149,6 +222,19 @@ y = model(torch.randn(1, 2, 64, 64))    # torch.Size([1, 2, 64, 64])</code></pre
 <div class="code"><pre tabindex="0"><code>spectramr audit my_experiment.yaml
 spectramr train --config my_experiment.yaml</code></pre></div>
 <p>The audit needs Bend 2 on your machine, and it fails until the file names your data. The <a href="https://spectramr.readthedocs.io/en/latest/getting_started.html">getting started guide</a> covers both. For an older GPU such as the V100, install PyTorch first from its CUDA 12.6 index.</p>
+</section>
+
+<section id="cite">
+<h2>Cite spectraMR</h2>
+<div class="single cite"><div><div class="code prose"><pre tabindex="0"><code>Gdihi, A. (2026). spectraMR: A Multi-Paradigm Research Framework for MRI Reconstruction, Super-Resolution, and Generative Modelling (Version 1.4.1) [Computer software]. https://doi.org/10.5281/zenodo.22291316</code></pre></div>
+<details><summary>BibTeX</summary><div class="code"><pre tabindex="0"><code>@software{gdihi2026spectramr,
+  author  = {Gdihi, Adnane},
+  title   = {{spectraMR}: A Multi-Paradigm Research Framework for {MRI} Reconstruction, Super-Resolution, and Generative Modelling},
+  year    = {2026},
+  version = {1.4.1},
+  doi     = {10.5281/zenodo.22291316},
+  url     = {https://github.com/adnaneGdihi/spectraMR}
+}</code></pre></div></details></div></div>
 </section>
 </main>
 <footer><div class="wrap">

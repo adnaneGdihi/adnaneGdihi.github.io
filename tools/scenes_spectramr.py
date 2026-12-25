@@ -1,7 +1,9 @@
 """Scenes about spectraMR and about both projects:  python tools/scenes_spectramr.py [name ...]"""
 
+import math
 import sys
 
+import numpy as np
 from gifkit import (
     BLUE,
     DIM,
@@ -23,6 +25,8 @@ from gifkit import (
     ramp,
 )
 from pictures import KSPACE, SLICE, N, ifft, rows_mask, show_k, subject, to_gray
+from strategies import FAMILIES
+from walls import HUES, wall
 
 K_FULL = show_k()
 FULL = to_gray(SLICE)
@@ -124,7 +128,7 @@ def registry(c, t):
     step = 2.8
     k = min(int(t / step), 3)
     q = t - k * step
-    keys = ("model_type", "training_mode", "image_losses: name")
+    keys = ("model_type", "strategy_class", "image_losses: name")
     builds = ("network", "training step", "loss")
     for i, (key, what) in enumerate(zip(keys, builds, strict=True)):
         val, old = ARMS[k][i], ARMS[max(k - 1, 0)][i]
@@ -194,83 +198,90 @@ def audit(c, t):
 
 
 # ------------------------------------------------------------------ strategies
-def tile(c, x, y, s, label, color=GREY):
-    c.rect(x, y, s, s, WELL, 4)
-    c.text(x + s / 2, y + s / 2 + 6, label, MIN, color, 600, anchor="ms")
-
-
 FADE = [rows_mask([y for y in range(N) if abs(y - N // 2) < (128, 34, 16, 6)[i] or y % (1, 2, 4, 8)[i] == 0]) for i in range(4)]
-FADE_K = [show_k(m, VIOLET) for m in FADE]
 FADE_IM = [to_gray(ifft(KSPACE * m)) for m in FADE]
+_noise = np.random.default_rng(1).normal(0, 38, (2, N, N))
+LOW_FIELD = to_gray(np.hypot(SLICE * 0.75 + _noise[0], _noise[1]))
+EACH = 1.8  # seconds per family
+
+
+def sketch(c, k, q, col):
+    """What makes family `k` different, in a 300 x 92 box; `q` runs from 0 to 1."""
+    x, y, h = 28, 70, 92
+    if k == 0:  # input, network, reference
+        c.image(x, y, h, h, ALIASED)
+        c.network(x + 100, y, 100, h, col, q * 1.4)
+        c.image(x + 208, y, h, h, FULL, col)
+    elif k == 1:  # generator against discriminator
+        c.network(x, y, 110, h, BLUE, (q * 2) % 1.2)
+        c.arrow([(x + 116, y + 28), (x + 184, y + 28)], WHITE, 4, 13)
+        c.arrow([(x + 184, y + 64), (x + 116, y + 64)], col, 4, 13)
+        c.network(x + 190, y, 110, h, col, (q * 2 + 0.6) % 1.2)
+    elif k == 2:  # forwards, then backwards
+        n = 3 - abs(3 - 6 * q)
+        for i in range(4):
+            c.image(x + i * 76, y + 10, 72, 72, FADE_IM[i], col if round(n) == i else None, lw=3)
+    elif k == 3:  # scattered points flow onto a ring
+        for i in range(60):
+            a = i * 2.399963
+            start = (x + 40 + 34 * math.sin(i * 7.1), y + 46 + 40 * math.cos(i * 3.7))
+            end = (x + 254 + 40 * math.cos(a), y + 46 + 40 * math.sin(a))
+            px, py = lerp(start, end, ramp(q, 0.1 + 0.2 * (i % 7) / 7, 0.55))
+            c.dot(px, py, 3.2, col)
+    elif k == 4:  # encoder, code, decoder
+        for i, frac in enumerate((1, 0.7, 0.45, 0.2, 0.45, 0.7, 1)):
+            lit = max(0, 1 - abs(q * 8 - 0.5 - i))
+            c.rect(x + 6 + i * 43, y + h * (1 - frac) / 2, 30, h * frac, mix(mix(FILM, col, 0.55), WHITE, lit), 4)
+    elif k == 5:  # hidden patches are filled in
+        c.image(x, y, h, h, FULL)
+        c.image(x + 208, y, h, h, FULL)
+        for i in range(16):
+            if (i * 7) % 16 < 9:
+                bx, by = (i % 4) * 23, (i // 4) * 23
+                c.rect(x + bx, y + by, 23, 23, WELL)
+                if q < 0.25 + 0.5 * ((i * 7) % 16) / 9:
+                    c.rect(x + 208 + bx, y + by, 23, 23, WELL)
+        c.network(x + 100, y, 100, h, col, (q * 2) % 1.2)
+    elif k == 6:  # sites around one model
+        for i in range(3):
+            sx, sy = x + 30, y + 14 + i * 32
+            f = (q * 2 + i / 3) % 1
+            c.line([(sx, sy), (x + 190, y + 46)], LINE, 3)
+            c.rect(sx - 24, sy - 12, 48, 24, mix(FILM, col, 0.6), 5)
+            c.dot(*lerp((sx + 24, sy), (x + 190, y + 46), f), 5, WHITE)
+        c.network(x + 190, y, 110, h, col)
+    elif k == 7:  # noisy low field to high field
+        c.image(x, y, h, h, LOW_FIELD)
+        c.arrow([(x + 104, y + 46), (x + 104 + 92 * max(0.2, ramp(q, 0.05, 0.6)), y + 46)], col, 5, 15)
+        c.image(x + 208, y, h, h, FULL, col)
+    elif k == 8:  # relaxation curves
+        c.line([(x, y), (x, y + h), (x + 300, y + h)], LINE, 3)
+        for rate, hue in ((5, WHITE), (2.2, col), (1.1, GREY)):
+            n = max(2, round(60 * ramp(q, 0, 0.8)))
+            c.line([(x + 5 * i, y + h - 84 * (1 - math.exp(-rate * i / 60))) for i in range(n)], hue, 4)
+    else:  # spokes chosen one by one
+        c.rect(x, y, h, h, "#000000")
+        for i in range(1 + round(12 * q)):
+            a = math.radians(i * 111.246)
+            dx, dy = 44 * math.cos(a), 44 * math.sin(a)
+            c.line([(x + 46 - dx, y + 46 - dy), (x + 46 + dx, y + 46 + dy)], col, 2.5)
+        c.arrow([(x + 104, y + 46), (x + 196, y + 46)], WHITE, 4, 13)
+        c.image(x + 208, y, h, h, FULL, alpha=0.25 + 0.75 * q)
 
 
 def strategies(c, t):
-    step = 4.0
-    k = min(int(t / step), 3)
-    p = (t - k * step) / step
-    name, mode, col = (("Reconstruction", "reconstruction", GREEN), ("Adversarial", "gan", ORANGE),
-                       ("Cold diffusion", "diffusion", VIOLET), ("Self-supervised", "ssdu", YELLOW))[k]
-    c.head(28, 54, name, 30, col)
-    c.mono(692, 52, f"training_mode: {mode}", MIN, GREY, anchor="rs")
-    if k < 2:
-        go = lambda a, b: ramp(p, a, b)
-        c.image(28, 96, 128, 128, ALIASED)
-        c.text(92, 250, "undersampled", MIN, GREY, anchor="ms")
-        c.arrow([(164, 160), (200, 160)], mix(LINE, WHITE, go(0.02, 0.1)), 4, 13)
-        c.network(202, 96, 128, 128, BLUE, None if not 0.08 < p < 0.35 else (p - 0.08) / 0.24)
-        c.arrow([(332, 160), (368, 160)], mix(LINE, WHITE, go(0.3, 0.08)), 4, 13)
-        on = go(0.34, 0.08)
-        tile(c, 376, 96, 128, "output", mix(WELL, WHITE, on))
-        c.image(376, 238, 128, 128, FULL, alpha=0.35 + 0.65 * go(0.4, 0.08))
-        c.text(364, 308, "full scan", MIN, GREY, anchor="rs")
-        hit = go(0.46, 0.1)
-        c.arrow([(510, 160), (556, 208)], mix(LINE, WHITE, hit), 4, 13)
-        c.arrow([(510, 302), (556, 254)], mix(LINE, WHITE, hit), 4, 13)
-        c.rect(562, 176, 130, 110, mix(WELL, col, 0.55 * hit), 6)
-        if k == 0:
-            c.text(627, 226, "how far", MIN, WHITE, 600, anchor="ms")
-            c.text(627, 250, "apart?", MIN, WHITE, 600, anchor="ms")
-        else:
-            c.text(627, 226, "which one", MIN, WHITE, 600, anchor="ms")
-            c.text(627, 250, "is real?", MIN, WHITE, 600, anchor="ms")
-        back = go(0.62, 0.2)
-        if back > 0:
-            pts = [(627, 170), (627, 78), (266, 78), (266, 92)]
-            seg = [92, 361, 14]
-            left, out = back * sum(seg), [pts[0]]
-            for a, b, n in zip(pts, pts[1:], seg, strict=False):
-                out.append(lerp(a, b, min(1, left / n)))
-                left -= n
-                if left <= 0:
-                    break
-            c.arrow(out, col, 4, 13)
-    elif k == 2:
-        shown = 4 if p > 0.5 else 1 + int(ramp(p, 0.04, 0.36) * 3.01)
-        for i in range(shown):
-            x = 28 + i * 174
-            c.image(x, 96, 142, 120, FADE_K[i][8:88], smooth=False)
-            c.image(x, 238, 142, 120, FADE_IM[i][20:236, 0:256])
-        fwd, bwd = ramp(p, 0.04, 0.36), ramp(p, 0.55, 0.33)
-        if p < 0.5:
-            c.arrow([(28, 82), (60 + 632 * fwd, 82)], RED, 5, 15)
-        else:
-            c.arrow([(692, 82), (660 - 632 * bwd, 82)], VIOLET, 5, 15)
-    else:
-        s = ramp(p, 0.12, 0.3)
-        kept = [r for r in range(24) if r % 3 == 0 or abs(r - 12) < 3]
-        for r in range(24):
-            y = 96 + r * 10
-            c.rect(28, y, 170, 6, WELL if r not in kept else mix(GREY, LINE, s))
-        for r in kept:
-            inp = r % 6 != 3 and r != 11
-            x = lerp((28,), (236 if inp else 522,), s)[0]
-            c.rect(x, 96 + r * 10, 170, 6, mix(GREY, BLUE if inp else YELLOW, s))
-        if s > 0.6:
-            c.network(414, 160, 100, 104, BLUE, None if p < 0.45 else ((p - 0.45) * 3) % 1.2)
-        c.text(113, 360, "measured", MIN, GREY, anchor="ms")
-        if s == 1:
-            c.text(321, 360, "input", MIN, BLUE, 600, anchor="ms")
-            c.text(607, 360, "target", MIN, YELLOW, 600, anchor="ms")
+    k = min(int(t / EACH), len(FAMILIES))
+    q = t / EACH - k
+    wall(c, FAMILIES, k, q, 15, 22.3, ("training", "strategies"))
+    if k == len(FAMILIES):
+        return
+    name, _, names = FAMILIES[k]
+    c.head(28, 50, name, 28, HUES[k])
+    sketch(c, k, q, HUES[k])
+    c.mono(28, 206, "strategy_class:", MIN, GREY)
+    for j, s in enumerate(names[:5]):
+        if q > 0.06 * j:
+            c.mono(28, 236 + j * 30, s, MIN, WHITE)
 
 
 # ------------------------------------------------------------------ plugins
@@ -321,10 +332,9 @@ SCENES = {
     "audit": (audit, {"seconds": 8.6, "hold": 2.8, "says": [
         (0, "Cheap checks run first"), (3.5, "A bad file stops at the first failure"),
         (7.2, "Only a sound file goes on to training")]}),
-    "strategies": (strategies, {"seconds": 16, "hold": 0.6, "poster": 3.4, "says": [
-        (0, "Compare the output with a full scan"), (4, "A second network judges the output"),
-        (8, "Remove k-space lines step by step ..."), (10.1, "... and learn to put them back"),
-        (12, "Split the lines you have: no full scan needed")]}),
+    "strategies": (strategies, {
+        "seconds": EACH * len(FAMILIES) + 0.1, "hold": 3.6, "fps": 15,
+        "says": [(i * EACH, says) for i, (_, says, _) in enumerate(FAMILIES)] + [(EACH * len(FAMILIES), "One line of YAML picks any of them")]}),
     "plugins": (plugins, {"seconds": 6.2, "hold": 2.6, "says": [
         (0, "Mark your class with a decorator"), (2.4, "spectraMR imports it at start-up"),
         (4.4, "Select it by name, like any other")]}),

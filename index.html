@@ -10,8 +10,10 @@
 <meta property="og:description" content="Two open-source packages for MRI research: spectraMR trains reconstruction models from one YAML file, and spectramr_io feeds them from raw scan files in Rust and CUDA.">
 <meta property="og:image" content="https://adnanegdihi.github.io/assets/img/social.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#e3ecef">
-<link rel="icon" href="assets/img/icon.svg">
+<meta name="theme-color" content="#18242c">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/touch-icon.png">
 <link rel="preload" href="assets/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js" defer></script>
@@ -20,13 +22,15 @@
 <body class="home-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap top">
-<a class="home" href="index.html">spectraMR</a>
+<a class="home" href="index.html"><img src="assets/img/icon.svg" width="40" height="40" alt="">spectraMR</a>
 <nav aria-label="Main"><a href="index.html" aria-current="page">Overview</a><a href="spectramr.html">spectraMR</a><a href="spectramr-io.html">spectramr_io</a><a href="https://spectramr.readthedocs.io/en/latest/">Docs</a></nav>
 </header>
 <main id="main" class="wrap">
 <div class="intro">
 <h1>Train MRI reconstruction models from raw scan files</h1>
 <p class="lead"><a class="mr" href="spectramr.html">spectraMR</a> trains and evaluates the models. <a class="io" href="spectramr-io.html">spectramr_io</a> reads the scans and keeps the GPU supplied. Both are open source.</p>
+<div class="install"><div><span class="mr">Install spectraMR</span><div class="code short"><pre tabindex="0"><code>pip install &quot;spectramr[mri] @ git+https://github.com/adnaneGdihi/spectraMR&quot;</code></pre></div></div>
+<div><span class="io">Install spectramr_io</span><div class="code short"><pre tabindex="0"><code>pip install spectramr-io</code></pre></div></div></div>
 </div>
 <div class="scanner">
 <figure><canvas id="kspace" width="256" height="256" role="img" aria-label="k-space of a brain slice. Measured samples are blue."></canvas>
@@ -99,28 +103,80 @@
 </li>
 <li class="scene">
 <div class="text"><h3>Train it</h3>
-<p>The strategy defines the training step: what goes in, what the output is compared with, and which networks are updated.</p></div>
+<p>The strategy defines the training step: what goes in, what the output is compared with, and which networks are updated. There are 165 to choose from, and one line of YAML selects them.</p></div>
 <figure class="film">
 <picture>
 <source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/strategies.webp">
-<img src="assets/gifs/strategies.gif" width="1440" height="900" loading="lazy" data-name="strategies" alt="Four training steps in turn: reconstruction, adversarial, cold diffusion and self-supervised.">
+<img src="assets/gifs/strategies.gif" width="1440" height="900" loading="lazy" data-name="strategies" alt="A wall of 165 squares fills up, one square per training strategy, in ten coloured families: reconstruction, adversarial, diffusion, flows and bridges, latent and implicit, self-supervised, adapt and protect, field strength, quantitative maps, and acquisition and motion. Each family shows a small sketch and five strategy names.">
 </picture>
-<figcaption><span>Schematic. The name at the top right is the value you write in the YAML.</span></figcaption>
+<figcaption><span>Registered in version 1.4.1; the ten groups are ours. In the sketches, clean scans are references, not network outputs.</span></figcaption>
 </figure>
 </li>
 </ol>
 </section>
 
+<section>
+<h2>From one run to hundreds</h2>
+<div class="pair">
+<div class="scene">
+<div class="text"><h3>Same file, any machine</h3>
+<p>Choose where a run happens with <code>--where</code>. Add <code>--dry-run</code> to read the exact command or batch script before anything starts.</p></div>
+<figure class="film">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/launch.webp">
+<img src="assets/gifs/launch.gif" width="1440" height="900" loading="lazy" data-name="launch" alt="The same launch command runs four times with a different --where value: local, docker, apptainer and slurm. Below it, the command or batch script that each one generates.">
+</picture>
+<figcaption><span>The generated commands are shortened.</span></figcaption>
+</figure>
+</div>
+<div class="scene">
+<div class="text"><h3>Campaigns</h3>
+<p>List every run in one file and submit them together. A SLURM job that reaches its time limit goes back in the queue and continues from its checkpoint. When all jobs have ended, <code>campaign watch</code> scores and compares the runs.</p></div>
+<figure class="film">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="assets/posters/campaign.webp">
+<img src="assets/gifs/campaign.gif" width="1440" height="900" loading="lazy" data-name="campaign" alt="Eight runs of one campaign fill up, four at a time. One reaches its time limit, is requeued and continues. One fails. The other seven are then ranked by score.">
+</picture>
+<figcaption><span>Schematic, with invented scores.</span></figcaption>
+</figure>
+</div>
+</div>
+</section>
+
 <section id="start">
-<h2>Install</h2>
-<div class="pair install"><div><h3 class="mr">spectraMR</h3>
-<div class="code short"><pre tabindex="0"><code>pip install &quot;spectramr[mri] @ git+https://github.com/adnaneGdihi/spectraMR&quot;</code></pre></div>
-<p>Python 3.12 or newer. Training needs an NVIDIA GPU unless you ask for the CPU. This installs the current version from GitHub, with spectramr_io included.</p>
+<h2>Before you install</h2>
+<div class="pair">
+<div><h3 class="mr">spectraMR</h3>
+<p>Python 3.12 or newer. Training needs an NVIDIA GPU unless you ask for the CPU. The command installs the current version from GitHub, with spectramr_io included.</p>
 <p><a href="spectramr.html#start">First steps with spectraMR</a></p></div>
 <div><h3 class="io">spectramr_io</h3>
-<div class="code short"><pre tabindex="0"><code>pip install spectramr-io</code></pre></div>
 <p>Python 3.12 or newer on 64-bit Intel or AMD Linux. The same package runs with or without a GPU, and you do not need the CUDA toolkit.</p>
-<p><a href="spectramr-io.html#start">First steps with spectramr_io</a></p></div></div>
+<p><a href="spectramr-io.html#start">First steps with spectramr_io</a></p></div>
+</div>
+</section>
+
+<section id="cite">
+<h2>Cite</h2>
+<div class="pair cite"><div><h3 class="mr">spectraMR</h3>
+<div class="code prose"><pre tabindex="0"><code>Gdihi, A. (2026). spectraMR: A Multi-Paradigm Research Framework for MRI Reconstruction, Super-Resolution, and Generative Modelling (Version 1.4.1) [Computer software]. https://doi.org/10.5281/zenodo.22291316</code></pre></div>
+<details><summary>BibTeX</summary><div class="code"><pre tabindex="0"><code>@software{gdihi2026spectramr,
+  author  = {Gdihi, Adnane},
+  title   = {{spectraMR}: A Multi-Paradigm Research Framework for {MRI} Reconstruction, Super-Resolution, and Generative Modelling},
+  year    = {2026},
+  version = {1.4.1},
+  doi     = {10.5281/zenodo.22291316},
+  url     = {https://github.com/adnaneGdihi/spectraMR}
+}</code></pre></div></details></div>
+<div><h3 class="io">spectramr_io</h3>
+<div class="code prose"><pre tabindex="0"><code>Gdihi, A. (2026). spectramr_io: MRI data I/O, loading, degradation and reconstruction kernels in Rust and CUDA (Version 0.1.0) [Computer software]. https://doi.org/10.5281/zenodo.25610808</code></pre></div>
+<details><summary>BibTeX</summary><div class="code"><pre tabindex="0"><code>@software{gdihi2026spectramrio,
+  author  = {Gdihi, Adnane},
+  title   = {{spectramr\_io}: {MRI} data {I/O}, loading, degradation and reconstruction kernels in {Rust} and {CUDA}},
+  year    = {2026},
+  version = {0.1.0},
+  doi     = {10.5281/zenodo.25610808},
+  url     = {https://github.com/adnaneGdihi/spectramr_io}
+}</code></pre></div></details></div></div>
 </section>
 </main>
 <footer><div class="wrap">

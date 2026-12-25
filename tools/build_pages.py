@@ -13,7 +13,7 @@ BASE = "https://adnanegdihi.github.io/"
 
 
 def film(name, caption):
-    """One animation, clipped to the lightbox, with its caption and controls."""
+    """One animation, clipped to the rail, with its caption and controls."""
     w, h = Image.open(ROOT / f"assets/gifs/{name}.gif").size
     return f"""<figure class="film">
 <picture>
@@ -24,8 +24,8 @@ def film(name, caption):
 </figure>"""
 
 
-def code(text):
-    short = "" if "\n" in text else " short"
+def code(text, cls=""):
+    short = cls or ("" if "\n" in text else " short")
     return f'<div class="code{short}"><pre tabindex="0"><code>{html.escape(text)}</code></pre></div>'
 
 
@@ -55,7 +55,22 @@ def stepper(*scenes):
     return '<ol class="steps">\n' + "\n".join(scene(s, "li") for s in scenes) + "\n</ol>"
 
 
-LAYOUTS = {"wide": wide, "flipped": flipped, "pair": pair, "stepper": stepper}
+def cite(*items):
+    """Citations as plain text and as BibTeX, each with its copy button."""
+    out = []
+    for theme, name, c in items:
+        head = f'<h3 class="{theme}">{name}</h3>\n' if name else ""
+        out.append(f"""<div>{head}{code(c["text"], " prose")}
+<details><summary>BibTeX</summary>{code(c["bibtex"])}</details></div>""")
+    return f'<div class="{"pair" if len(items) > 1 else "single"} cite">' + "\n".join(out) + "</div>"
+
+
+def install(items):
+    rows = "\n".join(f'<div><span class="{theme}">{name}</span>{code(cmd)}</div>' for theme, name, cmd in items)
+    return f'<div class="install">{rows}</div>'
+
+
+LAYOUTS = {"cite": cite, "wide": wide, "flipped": flipped, "pair": pair, "stepper": stepper}
 
 
 def section(s):
@@ -79,6 +94,7 @@ def page(p):
         links = "".join(f'<a href="#{s["id"]}">{s.get("short", s["title"])}</a>' for s in p["sections"] if "id" in s)
         toc = f'<nav class="toc" aria-label="On this page">{links}</nav>\n'
     scanner = '\n<script src="assets/scanner.js" defer></script>' if "kspace" in p["intro"] else ""
+    intro = p["intro"].replace("</div>", install(p["install"]) + "\n</div>", 1)
     body = "\n\n".join(section(s) for s in p["sections"])
     out = f"""<!doctype html>
 <!-- Written by tools/build_pages.py. Edit tools/content.py instead. -->
@@ -92,8 +108,10 @@ def page(p):
 <meta property="og:description" content="{p["description"]}">
 <meta property="og:image" content="{BASE}assets/img/social.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#e3ecef">
-<link rel="icon" href="assets/img/icon.svg">
+<meta name="theme-color" content="#18242c">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/touch-icon.png">
 <link rel="preload" href="assets/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js" defer></script>{scanner}
@@ -101,11 +119,11 @@ def page(p):
 <body class="{p["theme"]}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap top">
-<a class="home" href="index.html">spectraMR</a>
+<a class="home" href="index.html"><img src="assets/img/icon.svg" width="40" height="40" alt="">spectraMR</a>
 <nav aria-label="Main">{nav}</nav>
 </header>
 <main id="main" class="wrap">
-{p["intro"]}
+{intro}
 {toc}
 {body}
 </main>

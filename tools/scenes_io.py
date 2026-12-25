@@ -25,6 +25,9 @@ from gifkit import (
     ramp,
 )
 from pictures import SLICE, show_k, subject, to_gray
+from solver_names import SOLVERS
+from walls import HUES as WALL_HUES
+from walls import wall
 
 FULL = to_gray(SLICE)
 K_FULL = show_k()
@@ -230,7 +233,27 @@ def staging(c, t):
             c.tick(596 - 34, y + 104, WHITE)
 
 
+EACH = 1.9
+
+
+def solver_wall(c, t):
+    k = min(int(t / EACH), len(SOLVERS))
+    q = t / EACH - k
+    wall(c, SOLVERS, k, q, 13, 25.8, ("reconstruction", "methods"))
+    if k == len(SOLVERS):
+        return
+    name, _, names = SOLVERS[k]
+    c.head(28, 50, name, 27, WALL_HUES[k])
+    c.mono(28, 88, "solvers.solve(", MIN, GREY)
+    for j, s in enumerate(names[:8]):
+        if q > 0.05 * j:
+            c.mono(52, 120 + j * 31, f'"{s}"', 20, WHITE)
+
+
 SCENES = {
+    "solver_wall": (solver_wall, {
+        "seconds": EACH * len(SOLVERS) + 0.1, "hold": 3.4, "fps": 15,
+        "says": [(i * EACH, says) for i, (_, says, _) in enumerate(SOLVERS)] + [(EACH * len(SOLVERS), "All behind one call: solve")]}),
     "io_layers": (io_layers, {"seconds": 6.9, "hold": 2, "poster": 4.6, "says": [
         (0, "Python says what to read"), (1.2, "The request is checked once"),
         (2.6, "Rust threads decode into one array"), (6.1, "Python gets the finished array")]}),

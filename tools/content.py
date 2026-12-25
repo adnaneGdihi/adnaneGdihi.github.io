@@ -6,6 +6,29 @@ DOCS = "https://spectramr.readthedocs.io/en/latest/"
 MR_INSTALL = 'pip install "spectramr[mri] @ git+https://github.com/adnaneGdihi/spectraMR"'
 IO_INSTALL = "pip install spectramr-io"
 
+MR_CITE = {
+    "text": "Gdihi, A. (2026). spectraMR: A Multi-Paradigm Research Framework for MRI Reconstruction, Super-Resolution, and Generative Modelling (Version 1.4.1) [Computer software]. https://doi.org/10.5281/zenodo.22291316",
+    "bibtex": """@software{gdihi2026spectramr,
+  author  = {Gdihi, Adnane},
+  title   = {{spectraMR}: A Multi-Paradigm Research Framework for {MRI} Reconstruction, Super-Resolution, and Generative Modelling},
+  year    = {2026},
+  version = {1.4.1},
+  doi     = {10.5281/zenodo.22291316},
+  url     = {https://github.com/adnaneGdihi/spectraMR}
+}""",
+}
+IO_CITE = {
+    "text": "Gdihi, A. (2026). spectramr_io: MRI data I/O, loading, degradation and reconstruction kernels in Rust and CUDA (Version 0.1.0) [Computer software]. https://doi.org/10.5281/zenodo.25610808",
+    "bibtex": """@software{gdihi2026spectramrio,
+  author  = {Gdihi, Adnane},
+  title   = {{spectramr\\_io}: {MRI} data {I/O}, loading, degradation and reconstruction kernels in {Rust} and {CUDA}},
+  year    = {2026},
+  version = {0.1.0},
+  doi     = {10.5281/zenodo.25610808},
+  url     = {https://github.com/adnaneGdihi/spectramr_io}
+}""",
+}
+
 NAV = [("index.html", "Overview"), ("spectramr.html", "spectraMR"), ("spectramr-io.html", "spectramr_io"), (DOCS, "Docs")]
 
 ALT = {
@@ -13,7 +36,12 @@ ALT = {
     "layers": "An arrow runs down the six layers of spectraMR, from the command line to core and config. An import from models up to pipelines is crossed out. An import of the shared Fourier transform is allowed.",
     "registry": "Three lines of a YAML file each build one part: network, training step and loss. Changing a name changes the part. The misspelled name swinnir is reported as not registered.",
     "audit": "Four configurations go through four audit tiers. Three stop at tier 0, 1 and 2 with a named error. The fourth passes all of them.",
-    "strategies": "Four training steps in turn: reconstruction, adversarial, cold diffusion and self-supervised.",
+    "strategies": "A wall of 165 squares fills up, one square per training strategy, in ten coloured families: reconstruction, adversarial, diffusion, flows and bridges, latent and implicit, self-supervised, adapt and protect, field strength, quantitative maps, and acquisition and motion. Each family shows a small sketch and five strategy names.",
+    "launch": "The same launch command runs four times with a different --where value: local, docker, apptainer and slurm. Below it, the command or batch script that each one generates.",
+    "campaign": "Eight runs of one campaign fill up, four at a time. One reaches its time limit, is requeued and continues. One fails. The other seven are then ranked by score.",
+    "dashboard": "Five views of the spectraMR dashboard: campaigns at a glance, score against acceleration, training curves, scores by slice, and validation images beside their reference.",
+    "solver_wall": "A wall of 110 squares fills up, one square per reconstruction method, in eight coloured groups: parallel imaging, sparse, low rank, dynamic, spirals spokes and EPI, image and coils together, fields and phase, and tissue maps.",
+    "degradation_chain": "Five degradations are added to one brain image in turn: coil shading, signal loss near air, radio interference, breathing and noise.",
     "plugins": "A class marked with a decorator appears in the spectraMR model registry and is then selected by name in a YAML file.",
     "data_consistency": "Measured k-space lines are placed over an estimate. The combined image scores 25.6 dB, against 22.8 dB for the measured lines alone and 22.7 dB for the estimate.",
     "io_layers": "A Python call passes through a binding layer to four Rust threads. Each thread fills parts of one brain image, which is returned to Python.",
@@ -46,9 +74,19 @@ AUDIT = scene(
     "Times are per configuration. <code>spectramr audit</code> covers tiers 0 and 1, <code>--probe</code> adds tier 2, and tier 3 is a short training run on your data.",
 )
 STRATEGIES = scene(
-    "strategies", "Many ways to train",
-    "<p>Supervised, adversarial, diffusion, variational, self-supervised and physics-driven training share the same data, models and reports. That makes them comparable.</p>",
-    "Schematic. The name at the top right is the value you write in the YAML.",
+    "strategies", "165 ways to train",
+    "<p>Set <code>strategy_class</code> to change how a model learns: from pairs of scans, against a second network, by undoing noise, or without any full scan. Every strategy uses the same data, models and reports, which makes them comparable.</p>",
+    "Registered in version 1.4.1; the ten groups are ours. In the sketches, clean scans are references, not network outputs.",
+)
+LAUNCH = scene(
+    "launch", "Same file, any machine",
+    "<p>Choose where a run happens with <code>--where</code>. Add <code>--dry-run</code> to read the exact command or batch script before anything starts.</p>",
+    "The generated commands are shortened.",
+)
+CAMPAIGN = scene(
+    "campaign", "Campaigns",
+    "<p>List every run in one file and submit them together. A SLURM job that reaches its time limit goes back in the queue and continues from its checkpoint. When all jobs have ended, <code>campaign watch</code> scores and compares the runs.</p>",
+    "Schematic, with invented scores.",
 )
 DATA_PATH = scene(
     "data_path", "From storage to training",
@@ -72,6 +110,7 @@ INDEX = {
     "file": "index.html",
     "theme": "home-page",
     "toc": False,
+    "install": [("mr", "Install spectraMR", MR_INSTALL), ("io", "Install spectramr_io", IO_INSTALL)],
     "title": "spectraMR: train MRI reconstruction models from raw scan files",
     "description": "Two open-source packages for MRI research: spectraMR trains reconstruction models from one YAML file, and spectramr_io feeds them from raw scan files in Rust and CUDA.",
     "intro": """<div class="intro">
@@ -107,15 +146,20 @@ INDEX = {
              {**REGISTRY, "title": "Describe it in YAML", "text": "<p>Models, training strategies and losses are chosen by name. To compare two networks, change one line. A name that does not exist is an error, never a silent default.</p>"},
              {**AUDIT, "title": "Audit it", "text": "<p>Most broken experiments can be spotted before they use a GPU. The audit runs the cheap checks first and stops at the first failure.</p>"},
              {**DATA_PATH, "title": "Feed the GPU", "text": "<p>spectramr_io decodes volumes on CPU threads ahead of time, so the next batch is ready when the GPU asks for it.</p>"},
-             {**STRATEGIES, "title": "Train it", "text": "<p>The strategy defines the training step: what goes in, what the output is compared with, and which networks are updated.</p>"}),
+             {**STRATEGIES, "title": "Train it", "text": "<p>The strategy defines the training step: what goes in, what the output is compared with, and which networks are updated. There are 165 to choose from, and one line of YAML selects them.</p>"}),
         ]},
-        {"id": "start", "title": "Install", "parts": [
-            ("html", '<div class="pair install"><div><h3 class="mr">spectraMR</h3>'),
-            ("code", MR_INSTALL),
-            ("html", '<p>Python 3.12 or newer. Training needs an NVIDIA GPU unless you ask for the CPU. This installs the current version from GitHub, with spectramr_io included.</p>\n<p><a href="spectramr.html#start">First steps with spectraMR</a></p></div>\n<div><h3 class="io">spectramr_io</h3>'),
-            ("code", IO_INSTALL),
-            ("html", '<p>Python 3.12 or newer on 64-bit Intel or AMD Linux. The same package runs with or without a GPU, and you do not need the CUDA toolkit.</p>\n<p><a href="spectramr-io.html#start">First steps with spectramr_io</a></p></div></div>'),
+        {"title": "From one run to hundreds", "parts": [("pair", LAUNCH, CAMPAIGN)]},
+        {"id": "start", "title": "Before you install", "parts": [
+            ("html", """<div class="pair">
+<div><h3 class="mr">spectraMR</h3>
+<p>Python 3.12 or newer. Training needs an NVIDIA GPU unless you ask for the CPU. The command installs the current version from GitHub, with spectramr_io included.</p>
+<p><a href="spectramr.html#start">First steps with spectraMR</a></p></div>
+<div><h3 class="io">spectramr_io</h3>
+<p>Python 3.12 or newer on 64-bit Intel or AMD Linux. The same package runs with or without a GPU, and you do not need the CUDA toolkit.</p>
+<p><a href="spectramr-io.html#start">First steps with spectramr_io</a></p></div>
+</div>"""),
         ]},
+        {"id": "cite", "title": "Cite", "parts": [("cite", ("mr", "spectraMR", MR_CITE), ("io", "spectramr_io", IO_CITE))]},
     ],
 }
 
@@ -123,9 +167,10 @@ INDEX = {
 SPECTRAMR = {
     "file": "spectramr.html",
     "theme": "mr-page",
+    "install": [("mr", "Install", MR_INSTALL)],
     "toc": True,
     "title": "spectraMR: how the framework works",
-    "description": "How spectraMR turns one YAML file into a checked, trained and evaluated MRI reconstruction experiment. Architecture, audit, training strategies, physics and plugins, in animations.",
+    "description": "How spectraMR turns one YAML file into a checked, trained and evaluated MRI reconstruction experiment. Architecture, audit, training strategies, physics, campaigns on SLURM, containers and the dashboard, in animations.",
     "intro": """<div class="intro">
 <h1>One YAML file, one MRI experiment</h1>
 <p class="lead">spectraMR is a PyTorch framework for MRI reconstruction, super-resolution, quantitative mapping and generative models.</p>
@@ -151,6 +196,46 @@ SPECTRAMR = {
                    "<p>Register a model, loss or metric from your own package. spectraMR finds it through an entry point, an environment variable or the YAML. A plugin never silently replaces a built-in model.</p>",
                    f'Details are in the <a href="{DOCS}plugins.html">plugin guide</a>.')),
         ]},
+        {"id": "run", "title": "Run it anywhere", "short": "Clusters", "parts": [
+            ("wide", LAUNCH),
+            ("code", """spectramr launch arm.yaml                              # this machine
+spectramr launch arm.yaml --where docker --gpus 2
+spectramr launch arm.yaml --where apptainer --gpus 2
+spectramr launch arm.yaml --where slurm --gpus 2 --time 24:00:00 --dry-run"""),
+            ("html", f"""<p>For SLURM, put your allocation account in <code>SPECTRAMR_SLURM_ACCOUNT</code>, or pass <code>--account</code> to <code>launch</code>. Docker and Apptainer use an image that you build, because none is published yet. Name it in <code>SPECTRAMR_DOCKER_IMAGE</code> or <code>SPECTRAMR_APPTAINER_SIF</code>. A Docker run does not inherit your other <code>SPECTRAMR_</code> settings, such as the data folder. See <a href="{DOCS}execution_modes.html">execution modes</a>.</p>"""),
+            ("flipped", CAMPAIGN),
+            ("code", """name: acceleration_sweep
+execution: array          # one SLURM job array
+array_concurrency: 4      # four runs at a time
+slurm_defaults: {gpus: 1, time: "24:00:00"}
+experiments:
+  - {name: baseline, config: arms/unet_r4.yaml, role: baseline}
+  - {name: unrolled, config: arms/varnet_r4.yaml}
+  - {name: diffusion, config: arms/cold_r4.yaml}"""),
+            ("code", """spectramr campaign submit sweep.yaml --dry-run
+spectramr campaign submit sweep.yaml
+spectramr campaign watch experiments/results/campaigns/acceleration_sweep"""),
+            ("html", "<p>Submit campaigns to SLURM from a clone of the spectraMR repository, because the jobs use its scripts. An array needs the <code>dev</code> branch checked out, and each run records the commit it used. With <code>execution: parallel</code>, every run is a job of its own. Campaigns also run in Docker or Apptainer, one run after another.</p>"),
+        ]},
+        {"id": "dashboard", "title": "See every result", "short": "Dashboard", "parts": [
+            ("wide", scene(
+                "dashboard", "A dashboard from your output folders",
+                "<p>One command turns finished campaigns into web pages: a leaderboard, the settings that differ between runs, training curves, scores for each slice, and images.</p><p>The pages are plain files. They open in a browser without a server.</p>",
+                "The real dashboard, filled with invented runs and scores. The reconstructions in it are blurred copies of the reference.")),
+            ("code", """spectramr report -e my_campaigns --dashboard --out-root hub
+spectramr report -e my_campaigns/acceleration_sweep --compare    # figures and tables"""),
+            ("html", f"""<p>The dashboard needs the <code>viz</code> extra: write <code>spectramr[mri,viz]</code> in the install command. With the <code>tracking</code> extra, <code>--sync-mlflow</code> also copies the runs into a local MLflow store. The <a href="{DOCS}reporting.html">reporting guide</a> describes every page.</p>
+<h3>More commands</h3>
+<div class="scroll"><table>
+<tr><th scope="col">Command</th><th scope="col">What it does</th><th scope="col">Extra</th></tr>
+<tr><td><code>spectramr hpo</code></td><td>Searches hyperparameters with Optuna, from a study file</td><td><code>hpo</code></td></tr>
+<tr><td><code>spectramr ablation</code></td><td>Trains a baseline and variants that each change one setting, one after another</td><td>None</td></tr>
+<tr><td><code>spectramr train-distributed</code></td><td>Trains on several GPUs, started through <code>torchrun</code></td><td>None</td></tr>
+<tr><td><code>spectramr profile</code></td><td>Shows where a run spends its time</td><td><code>profile</code></td></tr>
+<tr><td><code>spectramr export</code></td><td>Exports a trained model</td><td><code>export</code></td></tr>
+<tr><td><code>spectramr model-card</code></td><td>Prints the model card of a trained checkpoint</td><td>None</td></tr>
+</table></div>"""),
+        ]},
         {"id": "scope", "title": "What it covers", "short": "Scope", "parts": [
             ("html", f"""<dl class="facts">
 <div><dt>registered models</dt><dd>617</dd></div>
@@ -167,7 +252,6 @@ SPECTRAMR = {
 <p>A test compares each grade with the code. The <a href="{DOCS}known_limitations.html">known limitations</a> page lists what does not work as you might expect.</p>"""),
         ]},
         {"id": "start", "title": "First steps", "parts": [
-            ("code", MR_INSTALL),
             ("html", "<p>Run one forward pass through a registered network:</p>"),
             ("code", """import torch
 from spectramr.models.init_registry import populate_model_registry
@@ -182,6 +266,7 @@ y = model(torch.randn(1, 2, 64, 64))    # torch.Size([1, 2, 64, 64])"""),
             ("code", "spectramr audit my_experiment.yaml\nspectramr train --config my_experiment.yaml"),
             ("html", f'<p>The audit needs Bend 2 on your machine, and it fails until the file names your data. The <a href="{DOCS}getting_started.html">getting started guide</a> covers both. For an older GPU such as the V100, install PyTorch first from its CUDA 12.6 index.</p>'),
         ]},
+        {"id": "cite", "title": "Cite spectraMR", "short": "Cite", "parts": [("cite", ("mr", "", MR_CITE))]},
     ],
 }
 
@@ -189,9 +274,10 @@ y = model(torch.randn(1, 2, 64, 64))    # torch.Size([1, 2, 64, 64])"""),
 SPECTRAMR_IO = {
     "file": "spectramr-io.html",
     "theme": "io-page",
+    "install": [("io", "Install", IO_INSTALL)],
     "toc": True,
     "title": "spectramr_io: how the data library works",
-    "description": "How spectramr_io reads MRI files, feeds a GPU and reconstructs images from Python, with Rust threads and CUDA kernels. Explained in animations.",
+    "description": "How spectramr_io reads MRI files, feeds a GPU, simulates scanner artefacts and reconstructs images from Python, with Rust threads and CUDA kernels. Explained in animations.",
     "intro": """<div class="intro">
 <h1>MRI files in, training batches out</h1>
 <p class="lead">spectramr_io reads scans, feeds a GPU and reconstructs images. The work runs in Rust and CUDA, and you call it from Python.</p>
@@ -240,19 +326,57 @@ SPECTRAMR_IO = {
                    "Four coils of one slice."),
              scene("acceleration_masks", "Sampling masks", "<p>Ten mask families decide which part of k-space is measured. The same seed always gives the same mask.</p>",
                    "Eight of the ten families. The image is shown without reconstruction.")),
+        ]},
+        {"id": "reconstruction", "title": "Reconstruction", "parts": [
+            ("wide", scene(
+                "solver_wall", "110 methods, one call",
+                "<p>Name a method and pass your data to <code>solve</code>. The list runs from coil unfolding and compressed sensing to maps of T1, diffusion and blood flow.</p><p>Each method states what it needs, what it minimises and the paper it comes from.</p>",
+                "Registered in version 0.1.0; the eight groups are ours.")),
             ("pair",
              scene("radial", "Radial sampling", "<p>Spokes at the golden angle cover k-space evenly, however many you measure.</p>",
                    "The same spokes, gridded directly and reconstructed with an L1 wavelet prior."),
-             scene("reconstruction", "Iterative reconstruction", "<p>More than 100 named methods, from CG-SENSE to parameter mapping, share one <code>solve</code> call.</p>",
+             scene("reconstruction", "Iterative reconstruction", "<p>Solvers improve an image step by step until it fits the measured k-space and the prior you chose.</p>",
                    "Four solvers with one in three k-space lines. The lower row is the error.")),
-            ("flipped", scene(
-                "degradations", "Simulated artefacts",
-                "<p>Degrade clean scans with noise, motion, field errors and hardware faults, to train or test a model against them.</p>",
+        ]},
+        {"id": "degradations", "title": "Degradations", "parts": [
+            ("wide", scene(
+                "degradations", "Make a clean scan imperfect",
+                "<p>Add noise, motion, field errors and hardware faults to clean scans, to train a model on them or to test how it copes.</p><p>One number from 0 to 1 sets how severe each one is.</p>",
                 "Eight of the 67 artefacts, from none to severe.")),
+            ("flipped", scene(
+                "degradation_chain", "Combine them",
+                "<p>Real scans rarely have one fault. A chain applies several in order, each at its own severity. The same seed gives the same image, whatever the batch size or number of threads.</p>",
+                "Computed with <code>DegradationChain</code>. The bars show the severity.")),
+            ("code", """import numpy as np
+from spectramr_io.degradation_chain import ChainLink, DegradationChain
+
+image = np.random.default_rng(0).random((1, 1, 128, 128), dtype=np.float32)
+chain = DegradationChain([
+    ChainLink("bias", 0.45),
+    ChainLink("respiratory_motion", 0.12),
+    ChainLink("complex_gaussian", 0.75),
+])
+degraded = chain.apply(image, seed=7)"""),
+            ("html", """<p>For a batch that is already on the GPU, <code>gpu.degrade</code> applies one degradation there:</p>"""),
+            ("code", """import torch
+from spectramr_io import gpu
+
+batch = torch.rand(8, 1, 128, 128, dtype=torch.complex64, device="cuda")
+noisy = gpu.degrade("physics_registry", "complex_gaussian", batch, 0.4, master_seed=7)"""),
+            ("html", f"""<div class="scroll"><table>
+<tr><th scope="col">Family</th><th scope="col">Examples</th></tr>
+<tr><td>Noise and signal level</td><td>Gaussian and Rician noise, coil shading, clipping, receiver gain drift</td></tr>
+<tr><td>k-space and sampling</td><td>Missing lines, spokes, spikes, radio interference, ringing, partial Fourier</td></tr>
+<tr><td>Motion and phase</td><td>Head motion, breathing, pulsation, flow ghosts, vibration, gradient delays</td></tr>
+<tr><td>Magnetic field</td><td>B0 distortion, susceptibility, metal, chemical shift, uneven transmit field</td></tr>
+<tr><td>Coils</td><td>Correlated noise, a coil that drops out, leftover aliasing from parallel imaging</td></tr>
+<tr><td>Geometry</td><td>Warping, gradient nonlinearity, scaling drift</td></tr>
+<tr><td>Sequence and contrast</td><td>T1 and T2 blur, failed fat suppression, field strength, compressed-sensing artefacts</td></tr>
+</table></div>
+<p>Some need more than the image, such as tissue maps or several coils, and say so when they are missing. Rician noise, fat suppression and compressed-sensing artefacts also need spectraMR installed and <code>import spectramr.core.native_extension</code> first. A chain refuses four that you can still apply on their own with <code>degrade_into</code>: ringing, off-resonance (<code>b0</code>), chemical shift and gradient nonlinearity. The <a href="{IO}/blob/main/docs/degradations.md">degradation table</a> lists every name.</p>"""),
         ]},
         {"id": "start", "title": "First steps", "parts": [
-            ("code", IO_INSTALL + " torch"),
-            ("html", "<p>Write a volume, then read part of it back:</p>"),
+            ("html", "<p>These examples also need PyTorch (<code>pip install torch</code>). Write a volume, then read part of it back:</p>"),
             ("code", """import numpy as np
 import spectramr_io as sio
 
@@ -269,6 +393,7 @@ print(solvers.list_solvers())
 print(solvers.solver_meta("cg_sense"))"""),
             ("html", f'<p>For reconstruction, your tensors decide the device: CPU tensors run on the CPU, CUDA tensors on the GPU. The <a href="{IO}/blob/main/docs/python-guide.md">Python guide</a> continues to a full reconstruction and a training loop. These functions are not differentiable, so call them outside the part of the model you train through.</p>'),
         ]},
+        {"id": "cite", "title": "Cite spectramr_io", "short": "Cite", "parts": [("cite", ("io", "", IO_CITE))]},
     ],
 }
 
