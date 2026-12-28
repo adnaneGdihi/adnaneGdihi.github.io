@@ -1,5 +1,9 @@
 """Every word on the site: alt texts, captions, headings and the order of the sections."""
 
+import re
+
+from gallery import SECTIONS as SIM_SECTIONS
+
 MR = "https://github.com/adnaneGdihi/spectraMR"
 IO = "https://github.com/adnaneGdihi/spectramr_io"
 DOCS = "https://spectramr.readthedocs.io/en/latest/"
@@ -29,7 +33,7 @@ IO_CITE = {
 }""",
 }
 
-NAV = [("index.html", "Overview"), ("spectramr.html", "spectraMR"), ("spectramr-io.html", "spectramr_io"), (DOCS, "Docs")]
+NAV = [("index.html", "Overview"), ("spectramr.html", "spectraMR"), ("spectramr-io.html", "spectramr_io"), ("simulator.html", "Simulator"), (DOCS, "Docs")]
 
 ALT = {
     "system": "A scan moves through six stations. In spectramr_io it is read, transformed and cut into patches. In spectraMR it trains a network and the result is scored. spectramr_io then saves the image.",
@@ -397,4 +401,33 @@ print(solvers.solver_meta("cg_sense"))"""),
     ],
 }
 
-PAGES = [INDEX, SPECTRAMR, SPECTRAMR_IO]
+# ---------------------------------------------------------------- simulator
+SIM_COUNT = sum(len(s["shots"]) for s in SIM_SECTIONS)
+
+SIMULATOR = {
+    "file": "simulator.html",
+    "theme": "sim-page",
+    "toc": True,
+    "search": "Search, for example stroke",
+    "script": "gallery.js",
+    # Every patient here is synthetic, so the footer's credit for the M4Raw scans does not belong on this page.
+    "footer": re.sub(r"\n<p>The brain scans come from.*?</p>", "", FOOTER),
+    "title": "What the MRI simulator can do",
+    "description": f"{SIM_COUNT} short animations made by running an MRI simulator: diseases, motion and blood flow, scanner errors, fMRI, MT and CEST. All patients are synthetic.",
+    "intro": f"""<div class="intro">
+<h1>What the MRI simulator can do</h1>
+<p class="lead">{SIM_COUNT} short animations, each made by running the simulator. All patients are synthetic.</p>
+<p class="lead">The grey line in each animation says how it was scanned and which values are assumed or enlarged. Click one to enlarge it.</p>
+</div>""",
+    "sections": [
+        {"id": s["id"], "title": s["title"], "parts": [("html", f"<p>{s['lead']}</p>"), ("gallery", s["shots"])]}
+        for s in SIM_SECTIONS
+    ],
+    "outro": """<p id="none" role="status" hidden>No animation matches. Try another word, such as heart, noise or tumour.</p>
+<div class="notes">
+<p>Not shown: elastography waves and a true Halbach field map. The simulator does not produce them.</p>
+<p>Made with the library's development version of 27 December 2026, including the fix for arteries with moving walls. Stimulation and radio power are research estimates, not safety checks. Nothing here predicts a real patient.</p>
+</div>""",
+}
+
+PAGES = [INDEX, SPECTRAMR, SPECTRAMR_IO, SIMULATOR]
