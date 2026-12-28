@@ -1,4 +1,4 @@
-"""Write the three pages from the text in content.py:  python tools/build_pages.py
+"""Write the four pages from the text in content.py:  python tools/build_pages.py
 
 This file holds the layouts. Change words, captions and alt texts in content.py.
 """
@@ -22,6 +22,24 @@ def film(name, caption):
 </picture>
 <figcaption><span>{caption}</span></figcaption>
 </figure>"""
+
+
+def shot(name, title, text, alt):
+    """One gallery animation. It starts as its still; gallery.js plays it while it is on screen."""
+    gif = f"assets/gifs/simulator/{name}.gif"
+    w, h = Image.open(ROOT / gif).size
+    words = html.escape(f"{title} {text} {name}".lower())
+    return f"""<div class="scene" data-q="{words}">
+<div class="text"><h3>{html.escape(title)}</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/{name}.webp" data-gif="{gif}" width="{w}" height="{h}" loading="lazy" alt="{html.escape(alt)}"></picture>
+<figcaption><span>{html.escape(text)}</span></figcaption>
+</figure>
+</div>"""
+
+
+def gallery(shots):
+    return '<div class="pair">\n' + "\n".join(shot(*s) for s in shots) + "\n</div>"
 
 
 def code(text, cls=""):
@@ -70,7 +88,7 @@ def install(items):
     return f'<div class="install">{rows}</div>'
 
 
-LAYOUTS = {"cite": cite, "wide": wide, "flipped": flipped, "pair": pair, "stepper": stepper}
+LAYOUTS = {"cite": cite, "wide": wide, "flipped": flipped, "pair": pair, "stepper": stepper, "gallery": gallery}
 
 
 def section(s):
@@ -91,11 +109,22 @@ def page(p):
     nav = "".join(f'<a href="{url}"{here if url == p["file"] else ""}>{name}</a>' for url, name in NAV)
     toc = ""
     if p["toc"]:
-        links = "".join(f'<a href="#{s["id"]}">{s.get("short", s["title"])}</a>' for s in p["sections"] if "id" in s)
+        links = ""
+        for s in p["sections"]:
+            if "id" not in s:
+                continue
+            count = sum(len(args[0]) for kind, *args in s["parts"] if kind == "gallery")
+            links += f'<a href="#{s["id"]}">{s.get("short", s["title"])}{f" <span>{count}</span>" if count else ""}</a>'
+        if "search" in p:  # hidden until gallery.js can answer it
+            links += f'<input id="find" type="search" placeholder="{p["search"]}" aria-label="Search the animations" hidden>'
         toc = f'<nav class="toc" aria-label="On this page">{links}</nav>\n'
     scanner = '\n<script src="assets/scanner.js" defer></script>' if "kspace" in p["intro"] else ""
-    intro = p["intro"].replace("</div>", install(p["install"]) + "\n</div>", 1)
-    body = "\n\n".join(section(s) for s in p["sections"])
+    if "script" in p:
+        scanner += f'\n<script src="assets/{p["script"]}" defer></script>'
+    intro = p["intro"]
+    if "install" in p:
+        intro = intro.replace("</div>", install(p["install"]) + "\n</div>", 1)
+    body = "\n\n".join([*(section(s) for s in p["sections"]), *([p["outro"]] if "outro" in p else [])])
     out = f"""<!doctype html>
 <!-- Written by tools/build_pages.py. Edit tools/content.py instead. -->
 <html lang="en">
@@ -127,7 +156,7 @@ def page(p):
 {toc}
 {body}
 </main>
-{FOOTER}
+{p.get("footer", FOOTER)}
 </body>
 </html>
 """

@@ -1,0 +1,626 @@
+<!doctype html>
+<!-- Written by tools/build_pages.py. Edit tools/content.py instead. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the MRI simulator can do</title>
+<meta name="description" content="78 short animations made by running an MRI simulator: diseases, motion and blood flow, scanner errors, fMRI, MT and CEST. All patients are synthetic.">
+<meta property="og:title" content="What the MRI simulator can do">
+<meta property="og:description" content="78 short animations made by running an MRI simulator: diseases, motion and blood flow, scanner errors, fMRI, MT and CEST. All patients are synthetic.">
+<meta property="og:image" content="https://adnanegdihi.github.io/assets/img/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#18242c">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/touch-icon.png">
+<link rel="preload" href="assets/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+<script src="assets/gallery.js" defer></script>
+</head>
+<body class="sim-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+<a class="home" href="index.html"><img src="assets/img/icon.svg" width="40" height="40" alt="">spectraMR</a>
+<nav aria-label="Main"><a href="index.html">Overview</a><a href="spectramr.html">spectraMR</a><a href="spectramr-io.html">spectramr_io</a><a href="simulator.html" aria-current="page">Simulator</a><a href="https://spectramr.readthedocs.io/en/latest/">Docs</a></nav>
+</header>
+<main id="main" class="wrap">
+<div class="intro">
+<h1>What the MRI simulator can do</h1>
+<p class="lead">78 short animations, each made by running the simulator. All patients are synthetic.</p>
+<p class="lead">The grey line in each animation says how it was scanned and which values are assumed or enlarged. Click one to enlarge it.</p>
+</div>
+<nav class="toc" aria-label="On this page"><a href="#patient">Patients and disease <span>20</span></a><a href="#motion">Motion, heart and blood flow <span>14</span></a><a href="#scanner">Scanner and sequences <span>31</span></a><a href="#function">Brain activity, MT and CEST <span>13</span></a><input id="find" type="search" placeholder="Search, for example stroke" aria-label="Search the animations" hidden></nav>
+
+<section id="patient">
+<h2>Patients and disease</h2>
+<p>Bodies, tissues, lesions, treatment, diffusion and blood supply.</p>
+<div class="pair">
+<div class="scene" data-q="five healthy bodies, and how two scanner settings change the picture brain, knee, heart, abdomen and prostate go from t1- to water- to t2-weighted while a dot moves over the scanner settings. patient_contrasts">
+<div class="text"><h3>Five healthy bodies, and how two scanner settings change the picture</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_contrasts.webp" data-gif="assets/gifs/simulator/patient_contrasts.gif" width="1000" height="512" loading="lazy" alt="Brain, knee, heart, abdomen and prostate go from T1- to water- to T2-weighted while a dot moves over the scanner settings."></picture>
+<figcaption><span>Brain, knee, heart, abdomen and prostate go from T1- to water- to T2-weighted while a dot moves over the scanner settings.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="what a simulated patient is made of t1, t2, water and diffusion maps of the five bodies, slice by slice, beside the scan. patient_tissue_maps">
+<div class="text"><h3>What a simulated patient is made of</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_tissue_maps.webp" data-gif="assets/gifs/simulator/patient_tissue_maps.gif" width="1040" height="368" loading="lazy" alt="T1, T2, water and diffusion maps of the five bodies, slice by slice, beside the scan."></picture>
+<figcaption><span>T1, T2, water and diffusion maps of the five bodies, slice by slice, beside the scan.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="every patient is different 24 brains, abdomens and hearts one after another; outlines and tissue values pile up. patient_people">
+<div class="text"><h3>Every patient is different</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_people.webp" data-gif="assets/gifs/simulator/patient_people.gif" width="1040" height="424" loading="lazy" alt="24 brains, abdomens and hearts one after another; outlines and tissue values pile up."></picture>
+<figcaption><span>24 brains, abdomens and hearts one after another; outlines and tissue values pile up.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="the same body healthy and ill nine diseases, each growing from 5 to 100 % severity beside the healthy twin, true lesion outlined. patient_diseases">
+<div class="text"><h3>The same body healthy and ill</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_diseases.webp" data-gif="assets/gifs/simulator/patient_diseases.gif" width="960" height="424" loading="lazy" alt="Nine diseases, each growing from 5 to 100 % severity beside the healthy twin, true lesion outlined."></picture>
+<figcaption><span>Nine diseases, each growing from 5 to 100 % severity beside the healthy twin, true lesion outlined.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="several diseases in one patient ms, then a stroke, then a tumour are added to one head, in three scans and the truth; five patients. patient_several_diseases">
+<div class="text"><h3>Several diseases in one patient</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_several_diseases.webp" data-gif="assets/gifs/simulator/patient_several_diseases.gif" width="1040" height="400" loading="lazy" alt="MS, then a stroke, then a tumour are added to one head, in three scans and the truth; five patients."></picture>
+<figcaption><span>MS, then a stroke, then a tumour are added to one head, in three scans and the truth; five patients.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="a stroke from the first half hour to half a year the lesion lights up in diffusion, fades, and leaves a fluid hole. patient_stroke_months">
+<div class="text"><h3>A stroke from the first half hour to half a year</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_stroke_months.webp" data-gif="assets/gifs/simulator/patient_stroke_months.gif" width="1040" height="400" loading="lazy" alt="The lesion lights up in diffusion, fades, and leaves a fluid hole."></picture>
+<figcaption><span>The lesion lights up in diffusion, fades, and leaves a fluid hole.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="multiple sclerosis over a year lesions appear, take up contrast agent for four weeks, shrink. patient_ms_year">
+<div class="text"><h3>Multiple sclerosis over a year</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_ms_year.webp" data-gif="assets/gifs/simulator/patient_ms_year.gif" width="960" height="424" loading="lazy" alt="Lesions appear, take up contrast agent for four weeks, shrink."></picture>
+<figcaption><span>Lesions appear, take up contrast agent for four weeks, shrink.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="one brain tumour, four futures the same tumour untreated, operated, irradiated, or all combined, with its area. patient_tumour_treatment">
+<div class="text"><h3>One brain tumour, four futures</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_tumour_treatment.webp" data-gif="assets/gifs/simulator/patient_tumour_treatment.gif" width="920" height="640" loading="lazy" alt="The same tumour untreated, operated, irradiated, or all combined, with its area."></picture>
+<figcaption><span>The same tumour untreated, operated, irradiated, or all combined, with its area.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="how a tumour grows: cells spread further than the scan shows even (fisher-kpp) and uneven growth: scan, cell density with the visible edge, area. patient_tumour_growth">
+<div class="text"><h3>How a tumour grows: cells spread further than the scan shows</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_tumour_growth.webp" data-gif="assets/gifs/simulator/patient_tumour_growth.gif" width="1000" height="592" loading="lazy" alt="Even (Fisher-KPP) and uneven growth: scan, cell density with the visible edge, area."></picture>
+<figcaption><span>Even (Fisher-KPP) and uneven growth: scan, cell density with the visible edge, area.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="a tumour growing in three dimensions one tumour in three cuts, with its volume. patient_tumour_3d">
+<div class="text"><h3>A tumour growing in three dimensions</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_tumour_3d.webp" data-gif="assets/gifs/simulator/patient_tumour_3d.gif" width="1040" height="400" loading="lazy" alt="One tumour in three cuts, with its volume."></picture>
+<figcaption><span>One tumour in three cuts, with its volume.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="a lesion of any shape you draw irregular patch, star, ring and the letters mri become diseased tissue. patient_any_lesion_shape">
+<div class="text"><h3>A lesion of any shape you draw</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_any_lesion_shape.webp" data-gif="assets/gifs/simulator/patient_any_lesion_shape.gif" width="960" height="424" loading="lazy" alt="Irregular patch, star, ring and the letters MRI become diseased tissue."></picture>
+<figcaption><span>Irregular patch, star, ring and the letters MRI become diseased tissue.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="slice by slice through a head with a tumour a slice moves up through the head; front and side cuts and lesion area follow. patient_volume_slices">
+<div class="text"><h3>Slice by slice through a head with a tumour</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_volume_slices.webp" data-gif="assets/gifs/simulator/patient_volume_slices.gif" width="1040" height="400" loading="lazy" alt="A slice moves up through the head; front and side cuts and lesion area follow."></picture>
+<figcaption><span>A slice moves up through the head; front and side cuts and lesion area follow.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="finding a stroke three hours old with more diffusion weighting the invisible stroke stands out; diffusion read from the scans. patient_stroke_diffusion">
+<div class="text"><h3>Finding a stroke three hours old</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_stroke_diffusion.webp" data-gif="assets/gifs/simulator/patient_stroke_diffusion.gif" width="1000" height="424" loading="lazy" alt="With more diffusion weighting the invisible stroke stands out; diffusion read from the scans."></picture>
+<figcaption><span>With more diffusion weighting the invisible stroke stands out; diffusion read from the scans.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="water moves more easily along nerve fibres the weighting turns and different white matter goes dark. patient_fibre_direction">
+<div class="text"><h3>Water moves more easily along nerve fibres</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_fibre_direction.webp" data-gif="assets/gifs/simulator/patient_fibre_direction.gif" width="1040" height="416" loading="lazy" alt="The weighting turns and different white matter goes dark."></picture>
+<figcaption><span>The weighting turns and different white matter goes dark.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="blood in the smallest vessels fades first signal lost through moving blood, against tissue without it. patient_small_vessels">
+<div class="text"><h3>Blood in the smallest vessels fades first</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_small_vessels.webp" data-gif="assets/gifs/simulator/patient_small_vessels.gif" width="1000" height="424" loading="lazy" alt="Signal lost through moving blood, against tissue without it."></picture>
+<figcaption><span>Signal lost through moving blood, against tissue without it.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="blood supply without contrast agent tagged and untagged scans, their difference while waiting longer, readings on the formula&#x27;s curve. patient_blood_tagging">
+<div class="text"><h3>Blood supply without contrast agent</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_blood_tagging.webp" data-gif="assets/gifs/simulator/patient_blood_tagging.gif" width="1040" height="416" loading="lazy" alt="Tagged and untagged scans, their difference while waiting longer, readings on the formula&#x27;s curve."></picture>
+<figcaption><span>Tagged and untagged scans, their difference while waiting longer, readings on the formula&#x27;s curve.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="contrast agent leaks into a brain tumour the rim lights up first, the core later. patient_contrast_agent">
+<div class="text"><h3>Contrast agent leaks into a brain tumour</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_contrast_agent.webp" data-gif="assets/gifs/simulator/patient_contrast_agent.gif" width="1040" height="416" loading="lazy" alt="The rim lights up first, the core later."></picture>
+<figcaption><span>The rim lights up first, the core later.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="gas in the belly eats a hole in the picture dark area around stomach and bowel gas grows with echo time. patient_gas">
+<div class="text"><h3>Gas in the belly eats a hole in the picture</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_gas.webp" data-gif="assets/gifs/simulator/patient_gas.gif" width="1040" height="400" loading="lazy" alt="Dark area around stomach and bowel gas grows with echo time."></picture>
+<figcaption><span>Dark area around stomach and bowel gas grows with echo time.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="some organs fade faster liver goes dark first in a gradient echo, less so in a spin echo. patient_fading">
+<div class="text"><h3>Some organs fade faster</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_fading.webp" data-gif="assets/gifs/simulator/patient_fading.gif" width="1040" height="416" loading="lazy" alt="Liver goes dark first in a gradient echo, less so in a spin echo."></picture>
+<figcaption><span>Liver goes dark first in a gradient echo, less so in a spin echo.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="the same patient at every sharpness one patient and tumour scanned with 9.6 to 1 mm pixels. patient_resolution">
+<div class="text"><h3>The same patient at every sharpness</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/patient_resolution.webp" data-gif="assets/gifs/simulator/patient_resolution.gif" width="1000" height="424" loading="lazy" alt="One patient and tumour scanned with 9.6 to 1 mm pixels."></picture>
+<figcaption><span>One patient and tumour scanned with 9.6 to 1 mm pixels.</span></figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<section id="motion">
+<h2>Motion, heart and blood flow</h2>
+<p>Breathing, heartbeat, pumping, moving arteries, and what each does to a scan.</p>
+<div class="pair">
+<div class="scene" data-q="breathing and heartbeat, and what they do to a scan heart, abdomen and pelvis move; the same scan is clean with the breath held and shows ghosts and blur without. motion_organs">
+<div class="text"><h3>Breathing and heartbeat, and what they do to a scan</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/motion_organs.webp" data-gif="assets/gifs/simulator/motion_organs.gif" width="920" height="816" loading="lazy" alt="Heart, abdomen and pelvis move; the same scan is clean with the breath held and shows ghosts and blur without."></picture>
+<figcaption><span>Heart, abdomen and pelvis move; the same scan is clean with the breath held and shows ghosts and blur without.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="four heart rhythms hearts beating regularly, with healthy variation, with an early beat and its pause, and in atrial fibrillation. motion_rhythm">
+<div class="text"><h3>Four heart rhythms</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/motion_rhythm.webp" data-gif="assets/gifs/simulator/motion_rhythm.gif" width="920" height="672" loading="lazy" alt="Hearts beating regularly, with healthy variation, with an early beat and its pause, and in atrial fibrillation."></picture>
+<figcaption><span>Hearts beating regularly, with healthy variation, with an early beat and its pause, and in atrial fibrillation.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="when the scanner misses heartbeats two missed beats and one invented beat smear the film of a regular heart. motion_gate">
+<div class="text"><h3>When the scanner misses heartbeats</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/motion_gate.webp" data-gif="assets/gifs/simulator/motion_gate.gif" width="920" height="576" loading="lazy" alt="Two missed beats and one invented beat smear the film of a regular heart."></picture>
+<figcaption><span>Two missed beats and one invented beat smear the film of a regular heart.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="filming the heart: with a gate, and in real time gating is sharp for a regular beat and smeared in atrial fibrillation; real time works for both but is coarser. motion_cine">
+<div class="text"><h3>Filming the heart: with a gate, and in real time</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/motion_cine.webp" data-gif="assets/gifs/simulator/motion_cine.gif" width="920" height="608" loading="lazy" alt="Gating is sharp for a regular beat and smeared in atrial fibrillation; real time works for both but is coarser."></picture>
+<figcaption><span>Gating is sharp for a regular beat and smeared in atrial fibrillation; real time works for both but is coarser.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="how well does the heart pump? a healthy heart ejects 64 % of its blood, a weak one 30 %, one with a stiff scar 44 %. motion_pump">
+<div class="text"><h3>How well does the heart pump?</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/motion_pump.webp" data-gif="assets/gifs/simulator/motion_pump.gif" width="920" height="640" loading="lazy" alt="A healthy heart ejects 64 % of its blood, a weak one 30 %, one with a stiff scar 44 %."></picture>
+<figcaption><span>A healthy heart ejects 64 % of its blood, a weak one 30 %, one with a stiff scar 44 %.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="heart: movement and blood flow together the chambers squeeze while the blood in them and in the aorta changes speed; scan and truth agree. motion_heartflow">
+<div class="text"><h3>Heart: movement and blood flow together</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/motion_heartflow.webp" data-gif="assets/gifs/simulator/motion_heartflow.gif" width="920" height="528" loading="lazy" alt="The chambers squeeze while the blood in them and in the aorta changes speed; scan and truth agree."></picture>
+<figcaption><span>The chambers squeeze while the blood in them and in the aorta changes speed; scan and truth agree.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="blood flow in the belly artery, healthy and narrowed blood speeds up from about 95 to 240 cm/s where the aorta is 40 % narrower. motion_aorta">
+<div class="text"><h3>Blood flow in the belly artery, healthy and narrowed</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/motion_aorta.webp" data-gif="assets/gifs/simulator/motion_aorta.gif" width="920" height="576" loading="lazy" alt="Blood speeds up from about 95 to 240 cm/s where the aorta is 40 % narrower."></picture>
+<figcaption><span>Blood speeds up from about 95 to 240 cm/s where the aorta is 40 % narrower.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="turbulence behind a narrowing below the narrowing the blood loses up to 39 % of its signal in systole. motion_turbulence">
+<div class="text"><h3>Turbulence behind a narrowing</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/motion_turbulence.webp" data-gif="assets/gifs/simulator/motion_turbulence.gif" width="920" height="512" loading="lazy" alt="Below the narrowing the blood loses up to 39 % of its signal in systole."></picture>
+<figcaption><span>Below the narrowing the blood loses up to 39 % of its signal in systole.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="blood in the ring of arteries at the base of the brain the branching arteries pulse, seen from above and from the front. motion_willis">
+<div class="text"><h3>Blood in the ring of arteries at the base of the brain</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/motion_willis.webp" data-gif="assets/gifs/simulator/motion_willis.gif" width="920" height="480" loading="lazy" alt="The branching arteries pulse, seen from above and from the front."></picture>
+<figcaption><span>The branching arteries pulse, seen from above and from the front.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="the aorta widens with every heartbeat the width grows by 6 % and falls back; the ring of change is shown beside the image. motion_walls">
+<div class="text"><h3>The aorta widens with every heartbeat</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/motion_walls.webp" data-gif="assets/gifs/simulator/motion_walls.gif" width="920" height="528" loading="lazy" alt="The width grows by 6 % and falls back; the ring of change is shown beside the image."></picture>
+<figcaption><span>The width grows by 6 % and falls back; the ring of change is shown beside the image.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="a patient who moves while blood flows the further the patient slides during the scan, the more the flow in a fixed circle is misread. motion_pose">
+<div class="text"><h3>A patient who moves while blood flows</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/motion_pose.webp" data-gif="assets/gifs/simulator/motion_pose.gif" width="920" height="424" loading="lazy" alt="The further the patient slides during the scan, the more the flow in a fixed circle is misread."></picture>
+<figcaption><span>The further the patient slides during the scan, the more the flow in a fixed circle is misread.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="eddy currents make still tissue seem to move still tissue gets a false speed, twice as large when the speed scans are played in turn. motion_eddy">
+<div class="text"><h3>Eddy currents make still tissue seem to move</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/motion_eddy.webp" data-gif="assets/gifs/simulator/motion_eddy.gif" width="920" height="448" loading="lazy" alt="Still tissue gets a false speed, twice as large when the speed scans are played in turn."></picture>
+<figcaption><span>Still tissue gets a false speed, twice as large when the speed scans are played in turn.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="fresh blood is bright the aorta is bright where blood enters from above, the vein where it enters from below. motion_inflow">
+<div class="text"><h3>Fresh blood is bright</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/motion_inflow.webp" data-gif="assets/gifs/simulator/motion_inflow.gif" width="920" height="432" loading="lazy" alt="The aorta is bright where blood enters from above, the vein where it enters from below."></picture>
+<figcaption><span>The aorta is bright where blood enters from above, the vein where it enters from below.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="a tumour that rides on the breath a lesion carried with the liver leaves the fixed slice; one left behind stays there wrongly. motion_lesion">
+<div class="text"><h3>A tumour that rides on the breath</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/motion_lesion.webp" data-gif="assets/gifs/simulator/motion_lesion.gif" width="920" height="528" loading="lazy" alt="A lesion carried with the liver leaves the fixed slice; one left behind stays there wrongly."></picture>
+<figcaption><span>A lesion carried with the liver leaves the fixed slice; one left behind stays there wrongly.</span></figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<section id="scanner">
+<h2>Scanner and sequences</h2>
+<p>How a sequence becomes an image, field strength, and every scanner error one at a time.</p>
+<div class="pair">
+<div class="scene" data-q="six pulse sequences, six ways to fill k-space gradient echo, spin echo, fast spin echo, echo planar, balanced and inversion recovery side by side, with real scan times. scanner_sequence_types">
+<div class="text"><h3>Six pulse sequences, six ways to fill k-space</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_sequence_types.webp" data-gif="assets/gifs/simulator/scanner_sequence_types.gif" width="920" height="560" loading="lazy" alt="Gradient echo, spin echo, fast spin echo, echo planar, balanced and inversion recovery side by side, with real scan times."></picture>
+<figcaption><span>Gradient echo, spin echo, fast spin echo, echo planar, balanced and inversion recovery side by side, with real scan times.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="four knobs that make the contrast te, tr, flip angle and ti sweep; image and tissue curves change. scanner_contrast">
+<div class="text"><h3>Four knobs that make the contrast</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_contrast.webp" data-gif="assets/gifs/simulator/scanner_contrast.gif" width="920" height="512" loading="lazy" alt="TE, TR, flip angle and TI sweep; image and tissue curves change."></picture>
+<figcaption><span>TE, TR, flip angle and TI sweep; image and tissue curves change.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="the same patient from 6 mt to 11.7 t t1- and t2-weighted images at 15 fields with the t1 and t2 of the tissues. scanner_field_strength">
+<div class="text"><h3>The same patient from 6 mT to 11.7 T</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_field_strength.webp" data-gif="assets/gifs/simulator/scanner_field_strength.gif" width="920" height="512" loading="lazy" alt="T1- and T2-weighted images at 15 fields with the T1 and T2 of the tissues."></picture>
+<figcaption><span>T1- and T2-weighted images at 15 fields with the T1 and T2 of the tissues.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="a 47 mt portable-type magnet beside a 3 t scanner the noisy 47 mt image clears up as scans are averaged. scanner_low_field">
+<div class="text"><h3>A 47 mT portable-type magnet beside a 3 T scanner</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_low_field.webp" data-gif="assets/gifs/simulator/scanner_low_field.gif" width="920" height="496" loading="lazy" alt="The noisy 47 mT image clears up as scans are averaged."></picture>
+<figcaption><span>The noisy 47 mT image clears up as scans are averaged.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="three paths through k-space cartesian lines, radial spokes and spiral arms are drawn while each image forms. scanner_kspace_paths">
+<div class="text"><h3>Three paths through k-space</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_kspace_paths.webp" data-gif="assets/gifs/simulator/scanner_kspace_paths.gif" width="920" height="576" loading="lazy" alt="Cartesian lines, radial spokes and spiral arms are drawn while each image forms."></picture>
+<figcaption><span>Cartesian lines, radial spokes and spiral arms are drawn while each image forms.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="from a pulse sequence to an image radio pulses, gradients and receiver of each line, k-space filling and the image appearing. scanner_sequence_to_image">
+<div class="text"><h3>From a pulse sequence to an image</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_sequence_to_image.webp" data-gif="assets/gifs/simulator/scanner_sequence_to_image.gif" width="920" height="480" loading="lazy" alt="Radio pulses, gradients and receiver of each line, k-space filling and the image appearing."></picture>
+<figcaption><span>Radio pulses, gradients and receiver of each line, k-space filling and the image appearing.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="uneven magnet (b0) an echo planar image is pushed out of shape as the field error grows. scanner_error_b0">
+<div class="text"><h3>Uneven magnet (B0)</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_error_b0.webp" data-gif="assets/gifs/simulator/scanner_error_b0.gif" width="920" height="376" loading="lazy" alt="An echo planar image is pushed out of shape as the field error grows."></picture>
+<figcaption><span>An echo planar image is pushed out of shape as the field error grows.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="uneven transmit field (b1+) centre brighter, edge darker as the flip angle becomes uneven. scanner_error_b1">
+<div class="text"><h3>Uneven transmit field (B1+)</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_error_b1.webp" data-gif="assets/gifs/simulator/scanner_error_b1.gif" width="920" height="376" loading="lazy" alt="Centre brighter, edge darker as the flip angle becomes uneven."></picture>
+<figcaption><span>Centre brighter, edge darker as the flip angle becomes uneven.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="late gradients forward and backward lines slide apart and a ghost appears half an image away. scanner_error_delay">
+<div class="text"><h3>Late gradients</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_error_delay.webp" data-gif="assets/gifs/simulator/scanner_error_delay.gif" width="920" height="376" loading="lazy" alt="Forward and backward lines slide apart and a ghost appears half an image away."></picture>
+<figcaption><span>Forward and backward lines slide apart and a ghost appears half an image away.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="eddy currents the read positions bend and ghosts and edge errors appear. scanner_error_eddy">
+<div class="text"><h3>Eddy currents</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_error_eddy.webp" data-gif="assets/gifs/simulator/scanner_error_eddy.gif" width="920" height="376" loading="lazy" alt="The read positions bend and ghosts and edge errors appear."></picture>
+<figcaption><span>The read positions bend and ghosts and edge errors appear.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="bent gradients a square grid and the head are bent at the edge. scanner_error_gradient_shape">
+<div class="text"><h3>Bent gradients</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_error_gradient_shape.webp" data-gif="assets/gifs/simulator/scanner_error_gradient_shape.gif" width="920" height="376" loading="lazy" alt="A square grid and the head are bent at the edge."></picture>
+<figcaption><span>A square grid and the head are bent at the edge.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="weak magnets: every gradient adds a field of its own the echo planar head is squashed as the magnet goes from 3 t to 0.05 t. scanner_error_concomitant">
+<div class="text"><h3>Weak magnets: every gradient adds a field of its own</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_error_concomitant.webp" data-gif="assets/gifs/simulator/scanner_error_concomitant.gif" width="920" height="376" loading="lazy" alt="The echo planar head is squashed as the magnet goes from 3 T to 0.05 T."></picture>
+<figcaption><span>The echo planar head is squashed as the magnet goes from 3 T to 0.05 T.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="air near the brain signal vanishes near air as the echo time grows. scanner_error_dropout">
+<div class="text"><h3>Air near the brain</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_error_dropout.webp" data-gif="assets/gifs/simulator/scanner_error_dropout.gif" width="920" height="376" loading="lazy" alt="Signal vanishes near air as the echo time grows."></picture>
+<figcaption><span>Signal vanishes near air as the echo time grows.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="a real pulse does not cut a clean slice flip angle through the slice and the image, ideal and real, as the flip angle rises. scanner_slice_profile">
+<div class="text"><h3>A real pulse does not cut a clean slice</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_slice_profile.webp" data-gif="assets/gifs/simulator/scanner_slice_profile.gif" width="920" height="376" loading="lazy" alt="Flip angle through the slice and the image, ideal and real, as the flip angle rises."></picture>
+<figcaption><span>Flip angle through the slice and the image, ideal and real, as the flip angle rises.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="the head moves during the scan the moving head, its motion curves and the ghosted image beside the still one. scanner_head_motion">
+<div class="text"><h3>The head moves during the scan</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_head_motion.webp" data-gif="assets/gifs/simulator/scanner_head_motion.gif" width="920" height="512" loading="lazy" alt="The moving head, its motion curves and the ghosted image beside the still one."></picture>
+<figcaption><span>The moving head, its motion curves and the ghosted image beside the still one.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="the field error of the head moves with the head a turning head with its field taken along, and with the field wrongly left behind. scanner_moving_field">
+<div class="text"><h3>The field error of the head moves with the head</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_moving_field.webp" data-gif="assets/gifs/simulator/scanner_moving_field.gif" width="920" height="576" loading="lazy" alt="A turning head with its field taken along, and with the field wrongly left behind."></picture>
+<figcaption><span>A turning head with its field taken along, and with the field wrongly left behind.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="fat sits in the wrong place when the scan reads slowly abdomen: fat slides out of its outline as the reading slows. scanner_chemical_shift">
+<div class="text"><h3>Fat sits in the wrong place when the scan reads slowly</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_chemical_shift.webp" data-gif="assets/gifs/simulator/scanner_chemical_shift.gif" width="920" height="432" loading="lazy" alt="Abdomen: fat slides out of its outline as the reading slows."></picture>
+<figcaption><span>Abdomen: fat slides out of its outline as the reading slows.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="a fat pulse works only where the magnet is right abdomen: the pulse removes fat, then nothing, or water, as the field is detuned. scanner_fat_pulse">
+<div class="text"><h3>A fat pulse works only where the magnet is right</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_fat_pulse.webp" data-gif="assets/gifs/simulator/scanner_fat_pulse.gif" width="920" height="416" loading="lazy" alt="Abdomen: the pulse removes fat, then nothing, or water, as the field is detuned."></picture>
+<figcaption><span>Abdomen: the pulse removes fat, then nothing, or water, as the field is detuned.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="fat and water in one voxel a fatty liver darkens and brightens with the echo time, the spleen does not. scanner_fat_in_out_phase">
+<div class="text"><h3>Fat and water in one voxel</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_fat_in_out_phase.webp" data-gif="assets/gifs/simulator/scanner_fat_in_out_phase.gif" width="920" height="432" loading="lazy" alt="A fatty liver darkens and brightens with the echo time, the spleen does not."></picture>
+<figcaption><span>A fatty liver darkens and brightens with the echo time, the spleen does not.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="twelve small coils, one image each coil sees its own side; the sum becomes the whole head. scanner_coils">
+<div class="text"><h3>Twelve small coils, one image</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_coils.webp" data-gif="assets/gifs/simulator/scanner_coils.gif" width="920" height="448" loading="lazy" alt="Each coil sees its own side; the sum becomes the whole head."></picture>
+<figcaption><span>Each coil sees its own side; the sum becomes the whole head.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="noise: from a clear image to one that drowns k-space and image as noise rises; measured noise lies on the stated line. scanner_noise">
+<div class="text"><h3>Noise: from a clear image to one that drowns</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_noise.webp" data-gif="assets/gifs/simulator/scanner_noise.gif" width="920" height="416" loading="lazy" alt="k-space and image as noise rises; measured noise lies on the stated line."></picture>
+<figcaption><span>k-space and image as noise rises; measured noise lies on the stated line.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="the converter: too few steps, or too loud few bits erase the weak outer signal; a too large signal is cut off. scanner_digitiser">
+<div class="text"><h3>The converter: too few steps, or too loud</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_digitiser.webp" data-gif="assets/gifs/simulator/scanner_digitiser.gif" width="920" height="560" loading="lazy" alt="Few bits erase the weak outer signal; a too large signal is cut off."></picture>
+<figcaption><span>Few bits erase the weak outer signal; a too large signal is cut off.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="thick slices noise falls and tissues blur into each other from 1 to 25 mm. scanner_slice_thickness">
+<div class="text"><h3>Thick slices</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_slice_thickness.webp" data-gif="assets/gifs/simulator/scanner_slice_thickness.gif" width="920" height="432" loading="lazy" alt="Noise falls and tissues blur into each other from 1 to 25 mm."></picture>
+<figcaption><span>Noise falls and tissues blur into each other from 1 to 25 mm.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="resolution 16 x 16 to 240 x 240 pixels: more detail, more noise. scanner_resolution">
+<div class="text"><h3>Resolution</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_resolution.webp" data-gif="assets/gifs/simulator/scanner_resolution.gif" width="920" height="448" loading="lazy" alt="16 x 16 to 240 x 240 pixels: more detail, more noise."></picture>
+<figcaption><span>16 x 16 to 240 x 240 pixels: more detail, more noise.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="one 3-d scan, cut in any direction three moving cuts through one volume and its 3-d k-space. scanner_volume_3d">
+<div class="text"><h3>One 3-D scan, cut in any direction</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_volume_3d.webp" data-gif="assets/gifs/simulator/scanner_volume_3d.gif" width="920" height="448" loading="lazy" alt="Three moving cuts through one volume and its 3-D k-space."></picture>
+<figcaption><span>Three moving cuts through one volume and its 3-D k-space.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="left-over signal from earlier pulses ideal spoiling, spoiling as scanners do and gradients only, from tr 8 to 150 ms. scanner_spoiling">
+<div class="text"><h3>Left-over signal from earlier pulses</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_spoiling.webp" data-gif="assets/gifs/simulator/scanner_spoiling.gif" width="920" height="400" loading="lazy" alt="Ideal spoiling, spoiling as scanners do and gradients only, from TR 8 to 150 ms."></picture>
+<figcaption><span>Ideal spoiling, spoiling as scanners do and gradients only, from TR 8 to 150 ms.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="high field: radio waves get as short as the head a bright centre and dark ring grow from 1.6 to 11.7 t (synthetic wave model). scanner_high_field_shading">
+<div class="text"><h3>High field: radio waves get as short as the head</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_high_field_shading.webp" data-gif="assets/gifs/simulator/scanner_high_field_shading.gif" width="920" height="400" loading="lazy" alt="A bright centre and dark ring grow from 1.6 to 11.7 T (SYNTHETIC wave model)."></picture>
+<figcaption><span>A bright centre and dark ring grow from 1.6 to 11.7 T (SYNTHETIC wave model).</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="faster gradients: a truer image, more tingling nerves faster switching shortens the reading and raises the estimate (made-up coil numbers). scanner_nerve_stimulation">
+<div class="text"><h3>Faster gradients: a truer image, more tingling nerves</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_nerve_stimulation.webp" data-gif="assets/gifs/simulator/scanner_nerve_stimulation.gif" width="920" height="464" loading="lazy" alt="Faster switching shortens the reading and raises the estimate (made-up coil numbers)."></picture>
+<figcaption><span>Faster switching shortens the reading and raises the estimate (made-up coil numbers).</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="smaller refocusing pulses lower radio field and a darker fast spin echo image. scanner_rf_power">
+<div class="text"><h3>Smaller refocusing pulses</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_rf_power.webp" data-gif="assets/gifs/simulator/scanner_rf_power.gif" width="920" height="448" loading="lazy" alt="Lower radio field and a darker fast spin echo image."></picture>
+<figcaption><span>Lower radio field and a darker fast spin echo image.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="designing a pulse more swings give a sharper slice edge. scanner_pulse_design">
+<div class="text"><h3>Designing a pulse</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_pulse_design.webp" data-gif="assets/gifs/simulator/scanner_pulse_design.gif" width="920" height="400" loading="lazy" alt="More swings give a sharper slice edge."></picture>
+<figcaption><span>More swings give a sharper slice edge.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="one pulse, three slices at once one summed pulse excites three slices that move apart. scanner_multiband_pulse">
+<div class="text"><h3>One pulse, three slices at once</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/scanner_multiband_pulse.webp" data-gif="assets/gifs/simulator/scanner_multiband_pulse.gif" width="920" height="400" loading="lazy" alt="One summed pulse excites three slices that move apart."></picture>
+<figcaption><span>One summed pulse excites three slices that move apart.</span></figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<section id="function">
+<h2>Brain activity, MT and CEST</h2>
+<p>fMRI, saturation imaging, and scanning a recorded image again.</p>
+<div class="pair">
+<div class="scene" data-q="fmri: which part of the brain works during a task? as the run goes on, the active area at the back of the brain emerges inside its true outline, and the measured signal follows the true one. fmri_task">
+<div class="text"><h3>fMRI: which part of the brain works during a task?</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/fmri_task.webp" data-gif="assets/gifs/simulator/fmri_task.gif" width="920" height="544" loading="lazy" alt="As the run goes on, the active area at the back of the brain emerges inside its true outline, and the measured signal follows the true one."></picture>
+<figcaption><span>As the run goes on, the active area at the back of the brain emerges inside its true outline, and the measured signal follows the true one.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="brain at rest: regions far apart rise and fall together three networks go up and down, each with its own rhythm; the scan finds the partners of one marked region. resting_networks">
+<div class="text"><h3>Brain at rest: regions far apart rise and fall together</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/resting_networks.webp" data-gif="assets/gifs/simulator/resting_networks.gif" width="920" height="592" loading="lazy" alt="Three networks go up and down, each with its own rhythm; the scan finds the partners of one marked region."></picture>
+<figcaption><span>Three networks go up and down, each with its own rhythm; the scan finds the partners of one marked region.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="short events: the brain answers seconds later dots read from the scan settle on the true response as events add up; the shape differs between 20 people. event_responses">
+<div class="text"><h3>Short events: the brain answers seconds later</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/event_responses.webp" data-gif="assets/gifs/simulator/event_responses.gif" width="920" height="576" loading="lazy" alt="Dots read from the scan settle on the true response as events add up; the shape differs between 20 people."></picture>
+<figcaption><span>Dots read from the scan settle on the true response as events add up; the shape differs between 20 people.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="the head moves during an fmri run, and what correction gives back the head jerks, the correction lays the images back; active region found: 1 % moving, 37 % corrected, 54 % had it been still. head_motion">
+<div class="text"><h3>The head moves during an fMRI run, and what correction gives back</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/head_motion.webp" data-gif="assets/gifs/simulator/head_motion.gif" width="920" height="592" loading="lazy" alt="The head jerks, the correction lays the images back; active region found: 1 % moving, 37 % corrected, 54 % had it been still."></picture>
+<figcaption><span>The head jerks, the correction lays the images back; active region found: 1 % moving, 37 % corrected, 54 % had it been still.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="what makes the signal of a resting brain unsteady heartbeat, breathing, slow fluctuations and scanner drift, each alone, as maps and curves. physiological_noise">
+<div class="text"><h3>What makes the signal of a resting brain unsteady</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/physiological_noise.webp" data-gif="assets/gifs/simulator/physiological_noise.gif" width="920" height="504" loading="lazy" alt="Heartbeat, breathing, slow fluctuations and scanner drift, each alone, as maps and curves."></picture>
+<figcaption><span>Heartbeat, breathing, slow fluctuations and scanner drift, each alone, as maps and curves.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="fast images are bent and lose signal where tissue meets air a slice moves through the head; low and high slices bend and go dark. epi_distortion">
+<div class="text"><h3>Fast images are bent and lose signal where tissue meets air</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/epi_distortion.webp" data-gif="assets/gifs/simulator/epi_distortion.gif" width="920" height="576" loading="lazy" alt="A slice moves through the head; low and high slices bend and go dark."></picture>
+<figcaption><span>A slice moves through the head; low and high slices bend and go dark.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="the longer the scanner waits, the darker the brain one brain at 1.5, 3 and 7 t as the echo time grows; the decay follows the published t2*. t2star_fields">
+<div class="text"><h3>The longer the scanner waits, the darker the brain</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/t2star_fields.webp" data-gif="assets/gifs/simulator/t2star_fields.gif" width="920" height="528" loading="lazy" alt="One brain at 1.5, 3 and 7 T as the echo time grows; the decay follows the published T2*."></picture>
+<figcaption><span>One brain at 1.5, 3 and 7 T as the echo time grows; the decay follows the published T2*.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="magnetisation transfer: making invisible, bound protons visible images without and with the pulse and the ratio map as the pulse gets stronger; the tumour loses less. magnetisation_transfer">
+<div class="text"><h3>Magnetisation transfer: making invisible, bound protons visible</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/magnetisation_transfer.webp" data-gif="assets/gifs/simulator/magnetisation_transfer.gif" width="920" height="512" loading="lazy" alt="Images without and with the pulse and the ratio map as the pulse gets stronger; the tumour loses less."></picture>
+<figcaption><span>Images without and with the pulse and the ratio map as the pulse gets stronger; the tumour loses less.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="magnetisation transfer outside the brain the same in knee, heart, abdomen and prostate, with the value of each tissue. mt_body">
+<div class="text"><h3>Magnetisation transfer outside the brain</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/mt_body.webp" data-gif="assets/gifs/simulator/mt_body.gif" width="920" height="608" loading="lazy" alt="The same in knee, heart, abdomen and prostate, with the value of each tissue."></picture>
+<figcaption><span>The same in knee, heart, abdomen and prostate, with the value of each tissue.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="cest: finding dilute molecules by the water signal they take away the image as the saturation frequency moves, with spectrum and asymmetry of tumour and healthy white matter. cest_spectrum">
+<div class="text"><h3>CEST: finding dilute molecules by the water signal they take away</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/cest_spectrum.webp" data-gif="assets/gifs/simulator/cest_spectrum.gif" width="920" height="552" loading="lazy" alt="The image as the saturation frequency moves, with spectrum and asymmetry of tumour and healthy white matter."></picture>
+<figcaption><span>The image as the saturation frequency moves, with spectrum and asymmetry of tumour and healthy white matter.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="cest goes wrong when the magnetic field is slightly off the spectrum slides and the map changes colour with no change in the patient. cest_field_error">
+<div class="text"><h3>CEST goes wrong when the magnetic field is slightly off</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/cest_field_error.webp" data-gif="assets/gifs/simulator/cest_field_error.gif" width="920" height="536" loading="lazy" alt="The spectrum slides and the map changes colour with no change in the patient."></picture>
+<figcaption><span>The spectrum slides and the map changes colour with no change in the patient.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="cest goes wrong when the head moves between the images false edges grow in the map with the size of the move. cest_motion_error">
+<div class="text"><h3>CEST goes wrong when the head moves between the images</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/cest_motion_error.webp" data-gif="assets/gifs/simulator/cest_motion_error.gif" width="920" height="536" loading="lazy" alt="False edges grow in the map with the size of the move."></picture>
+<figcaption><span>False edges grow in the map with the size of the move.</span></figcaption>
+</figure>
+</div>
+<div class="scene" data-q="scanning a recorded image again, on another scanner one image is scanned again with later echoes, other fields, more coils and more noise, beside the truth. measured_rescan">
+<div class="text"><h3>Scanning a recorded image again, on another scanner</h3></div>
+<figure class="film shot">
+<picture><img src="assets/posters/simulator/measured_rescan.webp" data-gif="assets/gifs/simulator/measured_rescan.gif" width="920" height="504" loading="lazy" alt="One image is scanned again with later echoes, other fields, more coils and more noise, beside the truth."></picture>
+<figcaption><span>One image is scanned again with later echoes, other fields, more coils and more noise, beside the truth.</span></figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<p id="none" role="status" hidden>No animation matches. Try another word, such as heart, noise or tumour.</p>
+<div class="notes">
+<p>Not shown: elastography waves and a true Halbach field map. The simulator does not produce them.</p>
+<p>Made with the library's development version of 27 December 2026, including the fix for arteries with moving walls. Stimulation and radio power are research estimates, not safety checks. Nothing here predicts a real patient.</p>
+</div>
+</main>
+<footer><div class="wrap">
+<div>
+<p><strong>Not for clinical use.</strong> Both projects are research software. They are not medical devices, and no regulatory authority has evaluated them.</p>
+</div>
+<div><strong>spectraMR</strong><ul>
+<li><a href="https://github.com/adnaneGdihi/spectraMR">Source on GitHub</a></li><li><a href="https://spectramr.readthedocs.io/en/latest/">Documentation</a></li><li><a href="https://pypi.org/project/spectramr/">PyPI package</a></li><li><a href="https://doi.org/10.5281/zenodo.22291316">Cite with DOI</a></li><li><a href="https://github.com/adnaneGdihi/spectraMR/blob/main/LICENSE">Apache 2.0 licence</a></li></ul></div>
+<div><strong>spectramr_io</strong><ul>
+<li><a href="https://github.com/adnaneGdihi/spectramr_io">Source on GitHub</a></li><li><a href="https://github.com/adnaneGdihi/spectramr_io/blob/main/docs/python-guide.md">Python guide</a></li><li><a href="https://pypi.org/project/spectramr-io/">PyPI package</a></li><li><a href="https://doi.org/10.5281/zenodo.25610808">Cite with DOI</a></li><li><a href="https://github.com/adnaneGdihi/spectramr_io/blob/main/LICENSE">Apache 2.0 licence</a></li></ul></div>
+</div></footer>
+</body>
+</html>

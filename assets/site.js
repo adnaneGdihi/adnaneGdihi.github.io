@@ -17,7 +17,7 @@ stage.append(large);
 dialog.append(makeButton("Close", "", () => dialog.close()), stage);
 document.body.append(dialog);
 
-for (const film of document.querySelectorAll(".film")) {
+for (const film of document.querySelectorAll(".film:not(.shot)") /* gallery.js looks after .shot */) {
   const img = film.querySelector("img");
   const source = film.querySelector("source");
   const gif = img.getAttribute("src"), poster = source.getAttribute("srcset");

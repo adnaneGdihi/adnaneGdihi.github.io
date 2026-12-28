@@ -160,6 +160,24 @@ th { font-weight: 600; }
 .scroll { overflow-x: auto; }
 section > p + h3 { margin-top: 2.2rem; }
 
+/* The simulator gallery: many films, two abreast. */
+[hidden] { display: none !important; }
+.sim-page .toc { flex-wrap: wrap; }
+.sim-page [id] { scroll-margin-top: 4rem; }
+.toc a span { color: var(--soft); font-size: 0.9em; }
+.toc input { flex: 0 1 14rem; min-width: 10rem; margin-left: auto; padding: 0.3rem 0.7rem; font: inherit; font-size: 1rem; color: var(--ink); background: var(--lit); border: 1px solid #7d939e; border-radius: 3px; }
+/* These films draw their title at the very top, so leave the clip some room in their own background colour. */
+.shot picture { cursor: zoom-in; padding-top: 0.8rem; background: #191919; }
+.notes { margin-top: clamp(2.8rem, 6vw, 5.5rem); color: var(--soft); font-size: 1rem; }
+#none { margin-top: 2.5rem; }
+.viewer[open] { grid-template-rows: auto 1fr auto; }
+.viewer div.bar, .viewer div.controls { overflow: visible; }
+.viewer .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem 1.5rem; }
+.viewer .bar .controls { margin-left: auto; }
+.viewer .controls button { min-width: 3.2rem; }
+.viewer > p { margin: 0 auto; text-align: center; color: #c3cdd1; }
+.viewer div.stage img { max-height: calc(100vh - 12rem); max-height: calc(100dvh - 12rem); }
+
 footer { margin-top: clamp(4rem, 8vw, 7rem); padding: 2.2rem 0 3rem; background: var(--lit); border-top: 1px solid var(--rail); font-size: 1rem; }
 footer .wrap { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 1.5rem 3rem; }
 footer ul { list-style: none; margin: 0.4rem 0 0; padding: 0; }
@@ -184,6 +202,9 @@ footer li { padding: 0.2rem 0; }
   dialog img { max-width: none; max-height: none; height: 78vh; }
   .film picture { margin: 0 calc(-1 * var(--gut)); border-radius: 0; }
   .toc { margin-top: 1.2rem; }
+  .sim-page .toc { position: static; }
+  .toc input { flex-basis: 100%; }
+  .viewer div.stage img { max-height: none; height: 60vh; }
   .scanner { margin-left: calc(-1 * var(--gut)); margin-right: calc(-1 * var(--gut)); gap: 0.7rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

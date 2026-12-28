@@ -9,7 +9,7 @@ committed, so GitHub Pages serves the repository as it is.
 | Path | What it is |
 |---|---|
 | `tools/content.py` | every heading, text, caption and alt text. **Edit this, not the HTML.** |
-| `tools/build_pages.py` | the page layouts; writes `index.html`, `spectramr.html` and `spectramr-io.html` |
+| `tools/build_pages.py` | the page layouts; writes `index.html`, `spectramr.html`, `spectramr-io.html` and `simulator.html` |
 | `tools/gifkit.py` | the animation template: size, fonts, colours, sentence and progress bar |
 | `tools/scenes_*.py`, `tools/scene_*.py` | the animations, one function each |
 | `assets/gifs`, `assets/posters` | the animations, and the still shown when one is paused or motion is reduced |
@@ -18,6 +18,9 @@ committed, so GitHub Pages serves the repository as it is.
 | `tools/hub/` | photographs of spectraMR's dashboard for its animation. `tools/demo_hub.py` builds the dashboard from invented runs and `tools/photograph_hub.mjs` takes the pictures |
 | `assets/img/icon.svg` | the icon; `favicon.ico` and `assets/img/touch-icon.png` are drawn from it by `tools/draw_icons.mjs` |
 | `assets/scanner.js` | the k-space demo on the first page |
+| `tools/gallery.py` | the titles, descriptions and alt texts of the simulator page |
+| `assets/gifs/simulator`, `assets/posters/simulator` | its animations and stills. They were made outside this repository: `tools/build.sh` does not redraw them |
+| `assets/gallery.js` | playing, search and the enlarged view on the simulator page |
 
     tools/build.sh                                # pages only
     python tools/scenes_io.py speedup             # one animation
@@ -25,12 +28,13 @@ committed, so GitHub Pages serves the repository as it is.
     python tools/sheet.py sheet.png 4 speedup     # four frames of an animation side by side
 
 Text inside an animation is at least 19 units high on a 720-unit frame, and `gifkit.py` refuses anything smaller, so
-that it can be read on a phone. The dashboard photographs are the exception: their small print is not needed to follow them.
+that it can be read on a phone. The dashboard photographs are the exception: their small print is not needed to follow them. So are the simulator animations, which do not use
+`gifkit.py`: on a phone, enlarge one to read it.
 
 ## Publishing
 
 The site is served at <https://adnanegdihi.github.io/>. GitHub Pages publishes every push to `main`, from the root of
-the branch. Page links are relative; only `og:image` in the three pages holds an absolute address.
+the branch. Page links are relative; only `og:image` in the four pages holds an absolute address.
 
 ## Updating the facts
 
